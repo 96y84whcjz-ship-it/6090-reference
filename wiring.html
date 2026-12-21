@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6090 wiring</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="app-version" content="42669472eb">
+
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#e4e0d6,#2c2a26);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#c62828,#ff7b72);--chip:light-dark(#f1ede2,#262420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:var(--yi);padding:16px max(4vw,16px) 14px;padding-top:max(16px,env(safe-area-inset-top))}
+.wrap{max-width:1100px;margin:0 auto}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nav a{font:600 15px Barlow,sans-serif;color:var(--yi);text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid var(--yi)}
+.nav a[aria-current]{background:var(--yi);color:var(--y)}
+h1{font:800 clamp(30px,6vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0}
+.sub{margin:4px 0 12px;font-weight:500}
+#q{width:100%;font:600 20px Barlow,sans-serif;padding:12px 14px;border:3px solid var(--yi);border-radius:10px;background:#fff;color:#16140f;min-height:52px}
+#q:focus{outline:3px solid #fff;outline-offset:2px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:9px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sets button{background:transparent;color:var(--yi);border-color:var(--yi)}
+.sets button[aria-pressed=true]{background:var(--yi);color:var(--y)}
+main{padding:14px max(4vw,16px) 40px}
+.meta{color:var(--mut);font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.card h3{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.card p{margin:2px 0}
+.hit{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;margin:6px 0 0;min-height:48px;padding:8px 12px}
+.hit b{font:800 20px "Barlow Condensed",sans-serif;flex:none;min-width:3.2em}
+.hit span{flex:1}
+.hit small{color:var(--mut);flex:none}
+.pn{font:800 18px "Barlow Condensed",sans-serif}
+.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:0 6px;margin:2px 4px 2px 0;font-size:14px}
+.off{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+/* viewer */
+#v{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+#v[hidden]{display:none}
+.vbar{display:flex;gap:6px;align-items:center;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:var(--y);color:var(--yi);flex-wrap:wrap}
+.vbar button{background:#fff;color:#16140f;border-color:var(--yi);min-width:44px;padding:0 10px}
+.vt{flex:1 1 0;font:800 18px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;overscroll-behavior:contain}
+#vp{position:relative;width:250%}
+#vp img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+:root[data-theme=dark] #vp img,:root:not([data-theme=light]) #vp img{filter:none}
+.hs{position:absolute;border-radius:3px;cursor:pointer;background:transparent;border:0;padding:0;min-height:0}
+.hs.x{background:rgba(30,120,255,.14);outline:1px solid rgba(30,120,255,.55)}
+.hs.d{background:rgba(0,160,90,.10)}
+.hs.m{background:rgba(244,180,0,.55);outline:2px solid #c62828}
+#pop{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:2px solid var(--yi);border-radius:12px;padding:12px 14px;z-index:6;max-height:45vh;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#pop[hidden]{display:none}
+.vfoot{display:flex;gap:6px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:var(--y);flex-wrap:wrap;align-items:center}
+.vfoot button{background:#fff;color:#16140f;border-color:var(--yi)}
+.vfoot input{width:5em;font:600 16px Barlow,sans-serif;min-height:44px;border-radius:9px;border:2px solid var(--yi);padding:0 8px}
+.legend{font-size:13px;color:#16140f}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html">Parts</a><a href="wiring.html" aria-current="page">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a></nav>
+<h1>Wiring diagnosis</h1>
+<p class="sub">Type a device tag, wire or terminal (3S7, X1 48, K5, 3A3F1) or a circuit (starter, horn). Tap a sheet to open it, then tap blue cross-references to follow the wire.</p>
+<input id="q" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 3S7, X131, starter" aria-label="Search the wiring schematics">
+<div class="sets" id="sets"></div>
+</div></header>
+<main><div class="wrap">
+<div class="off"><span class="meta" id="offs" style="margin:0">Loading…</span><button id="dl" type="button" hidden>Save all sheets for no signal</button></div>
+<div id="res"><p class="meta">Loading the schematics…</p></div>
+</div></main>
+
+<div id="v" hidden role="dialog" aria-modal="true" aria-label="Schematic sheet">
+<div class="vbar"><button id="vb" type="button" aria-label="Back">‹ Back</button><span class="vt" id="vt"></span><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="vx" type="button" aria-label="Close">✕</button></div>
+<div id="vs"><div id="vp"><img id="vi" alt=""></div></div>
+<div class="vfoot"><button id="pv" type="button">‹ Prev</button><button id="nx" type="button">Next ›</button><input id="go" type="number" inputmode="numeric" min="1" aria-label="Go to sheet" placeholder="Sheet"><button id="gob" type="button">Go</button><span class="legend">Blue = jump to sheet · green = device, tap for part no.</span></div>
+</div>
+<div id="pop" hidden></div>
+
+<script>window.WIRING_SETS=[{"id": "rh400", "label": "RH400 (3697233)"}, {"id": "s6090", "label": "6090 (3739048)"}]</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SETS=window.WIRING_SETS||[{id:'s6090',label:'6090 FS (3739048)'},{id:'rh400',label:'RH400 (3697233)'}];
+const D={};let cur=null,zoom=2.5,stack=[],open=null,lastQ='';
+const norm=s=>String(s).toUpperCase().replace(/^-+/,'').replace(/\s+/g,'');
+const dv=d=>d.startsWith('-')?d:'-'+d;
+const XR=/^(?:.*\/)?(\d{1,3})\.(\d)$|^(\d{1,3})\.(\d)\//;
+let setId='s6090';try{setId=localStorage.getItem('wset')||setId}catch(e){}
+
+$('#sets').innerHTML=SETS.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(s.label)}</button>`).join('');
+$('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)use(b.dataset.id)});
+
+async function load(id){
+ if(D[id])return D[id];
+ const d=await (await fetch(`wiring/${id}.json`)).json();
+ const pm={};for(const p of d.parts){const k=norm(p.dev);if(k)(pm[k]=pm[k]||[]).push(p)}
+ d.pm=pm;
+ d.sheets.forEach((s,i)=>{s.n=i+1;for(const w of s.w){w.k=norm(w[0]);const m=w[0].match(XR);if(m){const n=+(m[1]||m[3]);if(n>=1&&n<=d.n&&n!==i+1)w.x=[n,+(m[2]||m[4])]}if(pm[w.k])w.d=1}});
+ return D[id]=d;
+}
+async function use(id){
+ if(!SETS.some(s=>s.id===id))id=SETS[0].id;
+ setId=id;try{localStorage.setItem('wset',id)}catch(e){}
+ document.querySelectorAll('#sets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ $('#res').innerHTML='<p class="meta">Loading…</p>';
+ try{cur=await load(id)}catch(e){$('#res').innerHTML='<p class="meta">Could not load this schematic. Open the app once with signal so it can save.</p>';return}
+ render();offline();
+}
+function search(q){
+ const k=norm(q),words=q.trim().toUpperCase().split(/\s+/).filter(Boolean);
+ const parts=[],seen=new Set();
+ if(k.length>=2)for(const key in cur.pm){if(key===k||key.startsWith(k)&&k.length>=3){for(const p of cur.pm[key]){const s=key+p.partno;if(!seen.has(s)){seen.add(s);parts.push(p)}}}}
+ for(const p of cur.parts){if(parts.length>40)break;const t=(p.function+' '+p.desc+' '+p.partno).toUpperCase();if(k.length>=3&&!seen.has(norm(p.dev)+p.partno)&&words.every(w=>t.includes(w))){seen.add(norm(p.dev)+p.partno);parts.push(p)}}
+ const sh=[];
+ for(const s of cur.sheets){
+  let sc=0;const hits=[];const T=s.t.toUpperCase();
+  if(words.every(w=>T.includes(w)))sc+=50;
+  // join adjacent words so "X1 48" finds terminal 48 on strip X1
+  for(let i=0;i<s.w.length;i++){const w=s.w[i];let m=0;
+   if(w.k===k)m=10;else if(k.length>=2&&(w.k.startsWith(k+'/')||w.k.startsWith(k+':')||w.k.startsWith(k+'.')))m=6;else if(k.length>=3&&w.k.includes(k))m=2;
+   if(!m&&words.length===2){const n=s.w[i+1];if(n&&norm(words[0])===w.k&&n.k===words[1]&&Math.abs(n[2]-w[2])<12)m=9}
+   if(m){sc+=m;hits.push(w)}}
+  if(sc)sh.push({s,sc,hits});
+ }
+ sh.sort((a,b)=>b.sc-a.sc||a.s.n-b.s.n);
+ return {parts,sh};
+}
+const col=w=>Math.min(9,Math.floor((w[1]+w[3]/2)/100));
+function render(){
+ const q=$('#q').value.trim();lastQ=q;
+ if(!q){
+  $('#res').innerHTML=`<p class="meta">${esc(cur.label)}, drawing ${esc(cur.part)}, ${cur.n} sheets. All sheets:</p>`+cur.sheets.map(s=>`<button class="hit" type="button" data-s="${s.n}"><b>${s.n}</b><span>${esc(s.t||'Sheet '+s.n)}</span></button>`).join('');
+  return;
+ }
+ const {parts,sh}=search(q);
+ let h='';
+ if(parts.length)h+=`<div class="card"><h3>From the electrical parts list</h3>${parts.slice(0,30).map(p=>`<p><span class="pn">${esc(dv(p.dev))}</span> ${esc(p.function)}${p.desc&&p.desc!==p.function?' · '+esc(p.desc):''}<br><span class="chip">Part ${esc(p.partno)}</span><span class="chip">${esc(p.location)}</span><button class="hit" type="button" data-s="${esc(p.sheet.split('.')[0])}" data-c="${esc(p.sheet.split('.')[1])}" data-q="${esc(p.dev)}" style="display:inline-flex;width:auto;margin:4px 0"><b>${esc(p.sheet.split('.')[0])}</b><span>Open sheet, column ${esc(p.sheet.split('.')[1])}</span></button></p>`).join('')}</div>`;
+ h+=sh.length?`<p class="meta">${sh.length} sheet${sh.length>1?'s':''} mention “${esc(q)}”. Most hits first.</p>`+sh.slice(0,80).map(r=>{const cols=[...new Set(r.hits.map(col))].sort((a,b)=>a-b);return `<button class="hit" type="button" data-s="${r.s.n}"><b>${r.s.n}</b><span>${esc(r.s.t||'Sheet '+r.s.n)}</span><small>${cols.length?'col '+cols.join(', '):'title'}</small></button>`}).join(''):`<p class="meta">Nothing on the sheets matches “${esc(q)}”. Try fewer letters, or switch schematic above.</p>`;
+ $('#res').innerHTML=h;
+}
+let tq;$('#q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>cur&&render(),180)});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;stack=[];show(+b.dataset.s,b.dataset.c!=null?+b.dataset.c:null,b.dataset.q||lastQ)});
+
+// viewer
+function show(n,c,q){
+ if(!cur||n<1||n>cur.n)return;
+ open={n,q:q||''};const s=cur.sheets[n-1];
+ $('#v').hidden=false;$('#pop').hidden=true;document.body.style.overflow='hidden';
+ $('#vt').textContent=`${n} · ${s.t||'Sheet '+n}`;
+ const img=$('#vi');img.alt=`Schematic sheet ${n}: ${s.t}`;img.src=`wiring/${cur.id}/${n}.png`;
+ const k=norm(q||'');const ws=q&&q.trim().split(/\s+/).length===2?q.trim().toUpperCase().split(/\s+/):null;
+ let first=null;
+ const hs=s.w.map((w,i)=>{let cls='';
+  const m=k&&(w.k===k||(k.length>=2&&(w.k.startsWith(k+'/')||w.k.startsWith(k+':')||w.k.startsWith(k+'.')))||(k.length>=3&&w.k.includes(k))||(ws&&norm(ws[0])===w.k&&s.w[i+1]&&s.w[i+1].k===ws[1]));
+  if(m){cls='m';first=first||w}else if(w.x)cls='x';else if(w.d)cls='d';else return '';
+  return `<button type="button" class="hs ${cls}" data-i="${i}" style="left:${w[1]/10-.3}%;top:${w[2]/10-.4}%;width:${w[3]/10+.6}%;height:${w[4]/10+.8}%" aria-label="${esc(w[0])}"></button>`}).join('');
+ $('#vp').querySelectorAll('.hs').forEach(e=>e.remove());$('#vp').insertAdjacentHTML('beforeend',hs);
+ setZoom(zoom,false);
+ const go=()=>{const vs=$('#vs'),vp=$('#vp');let tx,ty;
+  if(first){tx=(first[1]/1000)*vp.offsetWidth-vs.clientWidth/2;ty=(first[2]/1000)*vp.offsetHeight-vs.clientHeight/2}
+  else if(c!=null){tx=((c*100+60)/1000)*vp.offsetWidth-vs.clientWidth/2;ty=0}else{tx=0;ty=0}
+  vs.scrollTo(Math.max(0,tx),Math.max(0,ty))};
+ if(img.complete&&img.naturalWidth)go();else img.onload=go;
+ $('#pv').disabled=n<=1;$('#nx').disabled=n>=cur.n;$('#go').value='';
+ try{history.replaceState(null,'',`#${cur.id}-${n}`)}catch(e){}
+}
+function setZoom(z,keep=true){const vs=$('#vs'),vp=$('#vp');const cx=keep?(vs.scrollLeft+vs.clientWidth/2)/vp.offsetWidth:0,cy=keep?(vs.scrollTop+vs.clientHeight/2)/vp.offsetHeight:0;
+ zoom=Math.max(1,Math.min(6,z));vp.style.width=zoom*100+'%';try{localStorage.setItem('wzoom',zoom)}catch(e){}
+ if(keep)vs.scrollTo(cx*vp.offsetWidth-vs.clientWidth/2,cy*vp.offsetHeight-vs.clientHeight/2)}
+try{zoom=+localStorage.getItem('wzoom')||(innerWidth<700?2.5:1.2)}catch(e){zoom=innerWidth<700?2.5:1.2}
+$('#zi').onclick=()=>setZoom(zoom*1.4);$('#zo').onclick=()=>setZoom(zoom/1.4);
+const close=()=>{$('#v').hidden=true;$('#pop').hidden=true;document.body.style.overflow='';open=null;try{history.replaceState(null,'',location.pathname)}catch(e){}};
+$('#vx').onclick=close;
+$('#vb').onclick=()=>{const p=stack.pop();if(p)show(p.n,null,p.q);else close()};
+$('#pv').onclick=()=>{stack.push(open);show(open.n-1,null,open.q)};
+$('#nx').onclick=()=>{stack.push(open);show(open.n+1,null,open.q)};
+const goto=()=>{const n=+$('#go').value;if(n){stack.push(open);show(n,null,'')}};
+$('#gob').onclick=goto;$('#go').addEventListener('keydown',e=>{if(e.key==='Enter')goto()});
+$('#vp').addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b)return;const w=cur.sheets[open.n-1].w[+b.dataset.i];
+ if(w.x){stack.push(open);show(w.x[0],w.x[1],'');return}
+ const ps=cur.pm[w.k];
+ const pop=$('#pop');
+ pop.innerHTML=(ps?ps.map(p=>`<p style="margin:0 0 8px"><span class="pn">${esc(dv(p.dev))}</span> ${esc(p.function)}${p.desc&&p.desc!==p.function?' · '+esc(p.desc):''}<br><span class="chip">Part ${esc(p.partno)}</span><span class="chip">${esc(p.location)}</span><span class="chip">Drawn on ${esc(p.sheet)}</span></p>`).join(''):`<p style="margin:0 0 8px"><span class="pn">${esc(w[0])}</span></p>`)+
+  `<button type="button" id="pall">Find every sheet with ${esc(w[0])}</button> <button type="button" id="pcl">Close</button>`;
+ pop.hidden=false;
+ $('#pcl').onclick=()=>pop.hidden=true;
+ $('#pall').onclick=()=>{close();$('#q').value=w[0].replace(/^-+/,'');render();window.scrollTo(0,0)};
+});
+addEventListener('keydown',e=>{if($('#v').hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight'&&open.n<cur.n)$('#nx').click();if(e.key==='ArrowLeft'&&open.n>1)$('#pv').click()});
+
+// offline saving of sheet pictures
+async function offline(){
+ if(!('caches' in window)||location.protocol==='file:'){$('#offs').textContent='';return}
+ try{const ks=await caches.keys();let have=0;for(const k of ks){const c=await caches.open(k);const r=await c.keys();have+=r.filter(x=>x.url.includes(`/wiring/${cur.id}/`)).length}
+  $('#offs').textContent=have>=cur.n?`All ${cur.n} sheets saved on this phone, they open with no signal.`:`${have} of ${cur.n} sheets saved on this phone.`;$('#dl').hidden=have>=cur.n}catch(e){$('#offs').textContent=''}
+}
+$('#dl').onclick=async()=>{const b=$('#dl');b.disabled=true;const c=await caches.open('6090-sheets');
+ let done=0,bad=0;const ids=[...Array(cur.n)].map((_,i)=>i+1);
+ const work=async()=>{while(ids.length){const n=ids.shift();const u=`wiring/${cur.id}/${n}.png`;try{if(!(await c.match(u)))await c.add(u)}catch(e){bad++}done++;$('#offs').textContent=`Saving sheets ${done} of ${cur.n}…`}};
+ await Promise.all([work(),work(),work(),work()]);b.disabled=false;
+ if(bad)$('#offs').textContent=`${bad} sheets didn't save. Tap again when you have better signal.`;else offline()};
+
+addEventListener('hashchange',()=>{const m=location.hash.slice(1).match(/^(\w+)-(\d+)$/);if(m&&(!open||open.n!==+m[2]))use(m[1]).then(()=>show(+m[2],null,''))});
+const h=location.hash.slice(1).match(/^(\w+)-(\d+)$/);
+use(h?h[1]:setId).then(()=>{if(h&&cur&&cur.id===h[1])show(+h[2],null,'')});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6090 hydraulics hub</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<link rel="icon" href="../../icon-192.png">
+<meta name="app-version" content="965dd2cb88">
+
+<meta name="claude:search" content="Start page for the Cat 6090 FS (RH 400) hydraulics guides: links to the swing, servo, valve bank, main pump, travel, cooling and lube guides, a searchable list of every fault code with its manual page, the tune-up pressure table and tools. Yellow machine-plate header.">
+
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#e4e0d6,#2f2c28);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#c62828,#ff7b72);--chip:light-dark(#f1ede2,#262420);--ac:#16140f;--acs:light-dark(color-mix(in srgb,var(--ac) 10%,#fff),color-mix(in srgb,var(--ac) 22%,#121110))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:var(--yi);padding:16px max(4vw,16px) 0;border-bottom:6px solid var(--ac)}
+.wrap{max-width:1180px;margin:0 auto}
+.crumb{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-weight:600;font-size:14px;padding-bottom:2px}
+.crumb a{color:var(--yi)}
+h1{font:800 clamp(32px,6vw,50px)/1.02 "Barlow Condensed",sans-serif;margin:6px 0 0;letter-spacing:-.01em}
+.sub{margin:4px 0 12px;font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tab{flex:none;font:600 15px Barlow,sans-serif;min-height:44px;color:var(--yi);padding:0 14px;border-radius:9px 9px 0 0;text-decoration:none;display:flex;align-items:center}
+.tab[aria-current=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{padding:18px max(4vw,16px) 56px}
+h2{font:800 30px/1.1 "Barlow Condensed",sans-serif;margin:26px 0 10px}
+h2:first-child{margin-top:4px}
+h3{font:800 21px/1.15 "Barlow Condensed",sans-serif;margin:0 0 8px}
+p{max-width:75ch}
+.lead{font-size:18px;max-width:80ch;margin:0 0 14px}
+.meta{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;counter-reset:c}
+.chain div{background:var(--acs);border-radius:10px;padding:10px 12px;position:relative}
+.chain b{display:block;font:800 19px/1.1 "Barlow Condensed",sans-serif;color:var(--ac)}
+:root[data-theme=dark] .chain b{color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chain b{color:var(--ink)}}
+.chain span{font-size:14px}
+.quick{background:var(--y);color:#16140f;border-radius:12px;padding:12px 16px;font-weight:600;margin:14px 0}
+.quick b{font:800 20px "Barlow Condensed",sans-serif;display:block}
+.check{border-left:5px solid var(--red);background:var(--card);padding:8px 12px;border-radius:0 10px 10px 0;margin:8px 0;font-size:15px}
+ul.notes{padding-left:20px;margin:6px 0}ul.notes li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Barlow,sans-serif;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.v{font-weight:700;color:var(--ac)}
+:root[data-theme=dark] .v{color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .v{color:var(--y)}}
+.sym{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.sym .panel h3{color:var(--ink)}
+.sym ol{margin:0;padding-left:20px}.sym li{margin:3px 0;font-size:15px}
+.proc ol{padding-left:22px;margin:4px 0}.proc li{margin:5px 0}
+details.f{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card)}
+details.f summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:baseline;min-height:44px;list-style:none}
+details.f summary::-webkit-details-marker{display:none}
+.id{font:800 21px "Barlow Condensed",sans-serif;background:var(--ac);color:#fff;border-radius:6px;padding:0 7px;flex:none}
+.fb{padding:0 14px 12px}
+.fb dt{font-weight:700;margin-top:8px}.fb dd{margin:2px 0 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+input[type=search],select{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 240px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer}
+.pn{font:800 19px "Barlow Condensed",sans-serif;border:0;background:none;padding:0;min-height:0;color:var(--ink);text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:pointer}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gal img{display:block;width:100%;height:auto;background:#fff;cursor:zoom-in}
+.gal figcaption{padding:6px 10px;font-size:14px}
+.big img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pg{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;z-index:9}
+#lb.on{display:flex}
+#lb .bar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px;color:#fff}
+#lb .bar span{font-weight:600}
+#lb .sc{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+#lb img{display:block;width:100%;height:auto;background:#fff}
+#lb.z img{width:220%;max-width:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.cards a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:12px 14px}
+.cards a b{font:800 24px/1.1 "Barlow Condensed",sans-serif;display:block}
+.cards a span{font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../../index.html">Parts</a><a href="../../wiring.html">Wiring</a><a href="../../hydraulics/hub/index.html" aria-current="page">Hydraulics</a></nav>
+<nav class="crumb" id="crumb"></nav>
+<h1 id="h1">6090 hydraulics hub</h1>
+<p class="sub" id="tag">Loading…</p>
+<nav class="tabs" id="tabs"></nav>
+</div></header>
+<main><div class="wrap" id="main"><p class="meta">Loading guide data…</p></div></main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Image viewer"><div class="bar"><button id="lbp" aria-label="Previous">‹</button><span id="lbc"></span><span><button id="lbz">Zoom</button> <button id="lbn" aria-label="Next">›</button> <button id="lbx">Close</button></span></div><div class="sc"><img id="lbi" alt=""></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,views=[],gal=[],gi=0;
+const tbl=(head,rows,cls='stack')=>`<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i==1&&head.length>2?' class="v"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const fig=(src,cap,k)=>{gal.push([src,cap]);return `<figure><img loading="lazy" src="${esc(src)}" alt="${esc(cap)}" data-g="${gal.length-1}"><figcaption>${esc(cap)}</figcaption></figure>`};
+function faultHTML(f){
+ const order=['Error description','Trigger conditions','Initiating device','Impact of error','Possible cause of error','Troubleshooting procedure','Device location'];
+ const sec=f.sec||{};
+ const pages=(f.imgs||[]).map(p=>`<img class="pg" loading="lazy" src="${esc(p)}" alt="Manual page for error ${f.id}" data-g="-1">`).join('');
+ return `<details class="f" id="e${f.id}"><summary><span class="id">${f.id}</span><span><b>${esc(f.title)}</b>${f.sys?` <span class="meta">· ${esc(f.sys)}</span>`:''}</span></summary><div class="fb"><dl>${order.filter(k=>sec[k]).map(k=>`<dt>${k}</dt><dd>${esc(sec[k])}</dd>`).join('')}</dl><p class="meta">Text read from the scanned manual (page 9.7.3-${esc(f.doc_page)}). Check the page image below for exact wording and figures.</p>${pages?`<details><summary class="meta" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Show manual page${(f.imgs||[]).length>1?'s':''}</summary>${pages}</details>`:''}</div></details>`;
+}
+function faultList(list,id){
+ return `<div class="filters"><input type="search" id="${id}q" placeholder="Search fault code or words, e.g. 1180 or charge" aria-label="Search faults"></div><div id="${id}l">${list.map(faultHTML).join('')}</div>`;
+}
+function bindFaults(id){
+ const q=$('#'+id+'q');if(!q)return;
+ q.addEventListener('input',()=>{const v=q.value.toLowerCase().trim();document.querySelectorAll('#'+id+'l details.f').forEach(d=>d.hidden=v&&!d.textContent.toLowerCase().includes(v))});
+}
+function partsHTML(){
+ const P=D.parts||[];if(!P.length)return '<p class="meta">No parts book groups for this system yet.</p>';
+ return `<div class="filters"><input type="search" id="pq" placeholder="Search part no., SAP no. or words" aria-label="Search parts"></div><p class="meta" id="pc"></p><div id="pl">${P.map((g,i)=>`<details class="f pg-g"${i<1?' open':''}><summary><span><b>${esc(g.name)}</b> <span class="meta">· parts book p.${esc(g.page)} · ${g.rows.length} items</span>${g.note?`<br><span class="meta">${esc(g.note)}</span>`:''}</span></summary><div class="fb scroll"><table class="stack"><thead><tr><th>Ref</th><th>Part no.</th><th>Qty</th><th>Description</th><th>SAP</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r[0])}</td><td><button class="pn" data-p="${esc(r[1])}">${esc(r[1])}</button></td><td class="n">${esc(r[2])}</td><td>${esc(r[3])}</td><td class="n">${esc(r[4])}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</div>`;
+}
+function bindParts(){
+ const q=$('#pq');if(!q)return;const cnt=()=>{$('#pc').textContent=''};
+ q.addEventListener('input',()=>{const v=q.value.toLowerCase().replace(/[-\s]/g,'');let n=0;document.querySelectorAll('#pl details').forEach(d=>{let any=false;d.querySelectorAll('tbody tr').forEach(tr=>{const hit=!v||tr.textContent.toLowerCase().replace(/[-\s]/g,'').includes(v);tr.hidden=!hit;if(hit){any=true;n++}});d.hidden=!any&&!!v;if(v&&any)d.open=true});$('#pc').textContent=v?`${n} matching lines`:''});
+}
+function hosesHTML(){
+ const H=D.hoses||[];if(!H.length)return '';
+ return `<h2>Hoses and pipes</h2><p class="meta">From the EX006 hose index. Cat = Cat part no., HDS = hose supplier no., Mat = site SAP material no.</p>${H.filter(a=>a[1].length).map(([a,rows])=>`<details class="f"><summary><span><b>${esc(a)}</b> <span class="meta">· ${rows.length}</span></span></summary><div class="fb">${tbl(['Code','Cat','HDS','Mat','Page','Fitting kit / note'],rows)}</div></details>`).join('')}`;
+}
+function render(){
+ gal=[];const s=D;const m=[];
+ $('#h1').textContent=s.title;$('#tag').textContent=s.tag;document.title=s.title;
+ $('#crumb').innerHTML=(s.nav||[]).map(n=>n.url?`<a href="${esc(n.url)}">${esc(n.title)}</a>`:`<span>${esc(n.title)}</span>`).join('');
+ if(s.hub){views=[['overview','Guides'],['faults','All fault codes'],['general','Tune-up basics'],['slides','Intro slides']];}
+ else views=[['overview','How it works'],['diagnose','Diagnose'],['procedures','Check and set'],['parts','Parts and hoses'],['slides','Slides and drawings']];
+ $('#tabs').innerHTML=views.map(([k,t])=>`<a class="tab" href="#${k}">${t}</a>`).join('');
+ if(s.hub){
+  m.push(`<section id="v-overview"><p class="lead">${esc(s.lead)}</p><div class="cards">${s.guides.map(g=>`<a href="${esc(g.url||'#')}" style="--c:${g.colour}"><b>${esc(g.title)}</b><span>${esc(g.tag)}</span></a>`).join('')}</div>
+  <h2>Cheat sheets</h2><p class="meta">Printable one-page sheets for each system are in the project files under 6090-hydraulics/cheat-sheets.</p>
+  <h2>Before any pressure check</h2><ul class="notes">${s.general.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`);
+  m.push(`<section id="v-faults" hidden><h2>All fault codes</h2><p class="meta">${s.faults.length} error IDs from the troubleshooting manual (9.7.3). Each one names the guide it belongs to. Open one to read it and see the manual page.</p>${faultList(s.faults,'hf')}</section>`);
+  m.push(`<section id="v-general" hidden><h2>Pressure settings (tune-up table 1)</h2>${tbl(['Description','','Setting'],s.general.table1,'')}
+  <h2>Tools</h2>${tbl(['Tool','Qty','Legacy part no.','SAP part no.'],s.general.tools)}
+  <h2>Adjusting a relief valve</h2><div class="panel proc"><ol>${['Level ground, engines off, release system pressure.','Loosen the locknut. Turn the adjusting screw clockwise to raise, anti-clockwise to lower, by a known angle (1/4 turn, 1/2 turn).','Re-test. Work out how many bar per turn, then set it in one more move.','Always finish with a clockwise turn: to back off 1/2 turn, go 1 turn anti-clockwise then 1/2 turn clockwise.','Tighten the locknut and re-test.'].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="meta">Tune-up manual 8.6.2.1.</p></div>
+  <h2>Tune-up manual pages</h2><div class="gal">${s.tu.map(t=>fig(t[0],t[1])).join('')}</div></section>`);
+  m.push(`<section id="v-slides" hidden>${s.slides.map(d=>`<h2>${esc(d.title)}</h2><div class="gal">${d.items.map(i=>fig(i[0],i[1])).join('')}</div>`).join('')}</section>`);
+ } else {
+  const ex=s.extra||{};
+  m.push(`<section id="v-overview"><p class="lead">${esc(s.lead)}</p><div class="chain">${s.chain.map(c=>`<div><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('')}</div>
+  <div class="quick"><b>Quick test</b>${esc(s.quick)}</div>
+  <h2>Settings and test points</h2>${tbl(['Item','Value','Where / how','Source'],s.specs)}
+  ${ex.uses?`<h2>What each servo pressure does</h2>${tbl(['Pressure','Used for'],ex.uses,'')}`:''}
+  ${ex.solenoids?`<h2>Servo solenoid valves</h2>${tbl(['Tag','Function'],ex.solenoids,'')}`:''}
+  ${ex.pump_layout?`<h2>What sits on each pump drive</h2>${tbl(['Position','Pumps'],ex.pump_layout,'')}`:''}
+  ${ex.retract?`<h2>Which MCVs do what</h2>${tbl(['Function','Main control valves used'],ex.retract,'')}<h3 style="margin-top:14px">Secondary relief valve items (tune-up table 5)</h3>${tbl(['Valve items','Protects'],ex.table5,'')}`:''}
+  ${ex.cyl?`<h2>Cylinders (FS)</h2>${tbl(['Cylinder','Bore D mm','Rod d mm','Stroke s mm'],ex.cyl)}<h3 style="margin-top:14px">Cylinder head bolt torques, 10.9 dodecagon bolts</h3>${tbl(['Size','Wrench mm','Stage 1 N·m','Stage 2 N·m','Stage 3 N·m'],ex.torque)}`:''}
+  ${ex.tags?`<h2>Grease system devices (schematic 3739048)</h2>${tbl(['Tag','Description','Sheet.col','Cat part no.','Bucyrus','SAP'],ex.tags)}`:''}
+  ${s.checks.length?`<h2>Where the documents disagree</h2>${s.checks.map(c=>`<div class="check">${esc(c)}</div>`).join('')}`:''}
+  <h2>Good to know</h2><ul class="notes">${s.extra_notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`);
+  m.push(`<section id="v-diagnose" hidden><h2>Symptom to cause</h2><div class="sym">${s.diag.map(d=>`<div class="panel"><h3>${esc(d[0])}</h3><ol>${d[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+  <h2>Fault codes for this system</h2><p class="meta">${s.faults.length} error IDs from the troubleshooting manual 9.7.3.</p>${faultList(s.faults,'sf')}</section>`);
+  m.push(`<section id="v-procedures" hidden>${s.procs.map(p=>`<div class="panel proc" style="margin-bottom:12px"><h3>${esc(p[0])}</h3><ol>${p[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
+  ${s.tu.length?`<h2>Tune-up manual pages</h2><div class="gal">${s.tu.map(t=>fig(t[0],t[1])).join('')}</div>`:''}</section>`);
+  m.push(`<section id="v-parts" hidden><h2>Parts book groups</h2><p class="meta">From the Cat parts manual. Tap a part number to copy it.</p>${partsHTML()}${hosesHTML()}</section>`);
+  m.push(`<section id="v-slides" hidden>${s.drawings.length?`<h2>Drawings</h2><div class="gal">${s.drawings.map(d=>fig(d[0],d[1])).join('')}</div>`:''}${s.slides.map(d=>`<h2>${esc(d.title)}</h2><div class="gal">${d.items.map(i=>fig(i[0],i[1])).join('')}</div>`).join('')}</section>`);
+ }
+ m.push(`<p class="meta" style="margin-top:36px">Sources: ${esc(s.sources)}. Simplified field aid. Always confirm against the OEM manual and follow site isolation procedures.</p>`);
+ $('#main').innerHTML=m.join('');
+ bindFaults('sf');bindFaults('hf');bindParts();route();
+ if(location.hash.startsWith('#e')){const d=$(location.hash);if(d){d.open=true;d.scrollIntoView()}}
+}
+function route(){const h=location.hash.slice(1);const v=views.some(x=>x[0]===h)?h:views[0][0];
+ views.forEach(([k])=>{const e=$('#v-'+k);if(e)e.hidden=k!==v});
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#e')){const d=$(location.hash);if(d){const sec=d.closest('section');location.hash;views.forEach(([k])=>{const e=$('#v-'+k);if(e)e.hidden=e!==sec});d.open=true;d.scrollIntoView();return}}route();window.scrollTo(0,0)});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+function show(i){gi=(i+gal.length)%gal.length;$('#lbi').src=gal[gi][0];$('#lbc').textContent=gal[gi][1];}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.pn');if(b){const p=b.dataset.p;navigator.clipboard?.writeText(p).then(()=>toast('Copied '+p),()=>toast(p));return}
+ const im=e.target.closest('img[data-g]');if(im){const g=+im.dataset.g;if(g<0){gal.push([im.src,im.alt]);show(gal.length-1)}else show(g);$('#lb').classList.add('on');$('#lbx').focus();}
+});
+$('#lbx').onclick=()=>{$('#lb').classList.remove('on','z')};$('#lbz').onclick=()=>$('#lb').classList.toggle('z');
+$('#lbn').onclick=()=>show(gi+1);$('#lbp').onclick=()=>show(gi-1);
+addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')$('#lbx').click();if(e.key==='ArrowRight')show(gi+1);if(e.key==='ArrowLeft')show(gi-1)});
+addEventListener('claude:export',e=>{if(D&&D.faults)e.detail.setRows('#main',D.faults.map(f=>({Code:f.id,Title:f.title,Description:f.sec?.['Error description']||'',Cause:f.sec?.['Possible cause of error']||''})))});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{$('#main').innerHTML='<p>Could not load data.json.</p>'});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{}))</script>
+</body>
+</html>

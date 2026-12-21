@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6090 parts finder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="app-version" content="965dd2cb88">
+
+<meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Works like a parts counter lookup on a phone.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE work tool, used one-handed on site
+   IDEA a parts-counter lookup with the machine's own yellow plate and stencil lettering
+   PICTURE the search box and live result list are the picture, on a full-width machine-yellow band
+   COLOUR yellow #f4b400 band, near-black ink #16140f, white sheet, red #c62828 for "check" flags
+   TYPE Barlow Condensed 800 for titles and part numbers + Barlow for text
+   LAYOUT title and search across the yellow band, tabs under it, results as one column of cards; same order on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#e4e0d6,#2c2a26);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#c62828,#ff7b72);--chip:light-dark(#f1ede2,#262420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:var(--yi);padding:20px max(4vw,16px) 0}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:800 clamp(32px,6vw,48px)/1.02 "Barlow Condensed",sans-serif;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 14px;font-weight:500}
+.sbox{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 260px;font:600 20px Barlow,sans-serif;padding:12px 14px;border:3px solid var(--yi);border-radius:10px;background:#fff;color:#16140f;min-height:52px}
+#q:focus{outline:3px solid #fff;outline-offset:2px}
+button,select,.tab{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:9px;cursor:pointer}
+button,select{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+button:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+.tab{flex:none;border:0;background:transparent;color:var(--yi);padding:0 14px;border-radius:9px 9px 0 0;text-decoration:none;display:flex;align-items:center}
+.tab[aria-current=true]{background:var(--bg);color:var(--ink)}
+main{padding:18px max(4vw,16px) 48px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:0 12px;min-height:40px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.pn{font:800 24px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em;background:none;border:0;padding:0;min-height:0;color:var(--ink);text-align:left;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.desc{font-weight:600}
+.meta{color:var(--mut);font-size:14px}
+.src{grid-column:2;grid-row:1/3;text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
+.src b{display:block;color:var(--ink);font-size:14px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;grid-column:1/-1}
+.nums span{white-space:nowrap}
+.note{grid-column:1/-1;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.chk{color:var(--red);font-weight:600}
+.tag{display:inline-block;background:var(--y);color:#16140f;border-radius:5px;padding:0 6px;font:800 15px "Barlow Condensed",sans-serif;margin-right:6px}
+.more{margin:14px auto;display:block}
+.empty{padding:28px 0;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Barlow,sans-serif;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 8px}
+h3{font:800 21px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.torq td.n{font-weight:600}
+img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+p{max-width:70ch}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.src{grid-column:1;grid-row:auto;text-align:left}.src b{display:inline;margin-right:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html" aria-current="page">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a></nav>
+<h1>6090 parts finder</h1>
+<p class="sub">EX006 · Cat 6090 FS. Search part numbers, hose codes, device tags or words across every document loaded so far.</p>
+<form class="sbox" id="sf"><input id="q" type="search" autocomplete="off" placeholder="e.g. 534-6708, MP3, -3S1, filter air" aria-label="Search parts"></form>
+<nav class="tabs" id="tabs">
+<a class="tab" href="#search">Parts search</a><a class="tab" href="#hoses">Hoses by area</a><a class="tab" href="#schematics">Schematics</a><a class="tab" href="#fuses">X8 fuses &amp; relays</a><a class="tab" href="#torques">Clevis torques</a><a class="tab" href="#mcv">MCV reliefs</a><a class="tab" href="#sources">Sources</a>
+</nav></div></header>
+<main><div class="wrap">
+
+<section id="v-search">
+<div class="filters" id="srcf"></div>
+<div class="filters"><select id="sys" aria-label="System"><option value="">All systems</option></select><label class="meta"><input type="checkbox" id="onlyck"> Only entries flagged "check"</label></div>
+<p class="count" id="count">Loading parts data…</p>
+<ul class="res" id="res"></ul>
+<button class="more" id="more" hidden>Show more</button>
+</section>
+
+<section id="v-hoses" hidden>
+<h2>Hydraulic hoses and pipes by area</h2>
+<p class="meta">From the EX006 Hose Index Rev 8.0. Cat = Cat part no., HDS = hose supplier part no., Mat = site SAP material no. Tap a code to see its fitting kit.</p>
+<div class="filters"><select id="harea" aria-label="Area"></select></div>
+<div class="scroll"><table class="stack" id="htab"><thead><tr><th>Code</th><th>Cat</th><th>HDS</th><th>Mat</th><th>Page</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-schematics" hidden>
+<h2>Wiring schematic sheet index</h2>
+<p class="meta">Main schematic 3739048 (294 sheets). Device tags like <b>-3S1</b> are in Parts search with their sheet and column, e.g. "sheet 61 col 4". Filter sheets below.</p>
+<div class="filters"><input id="shq" type="search" placeholder="Filter sheets, e.g. plug -X1, starter" aria-label="Filter sheets" style="font-size:16px;padding:10px;border:2px solid var(--line);border-radius:9px;flex:1 1 240px;background:var(--card);color:var(--ink)"></div>
+<div class="grid2"><div><h3>3739048 main schematic</h3><div class="scroll"><table id="shtab"><thead><tr><th>Sheet</th><th>Content</th></tr></thead><tbody></tbody></table></div></div>
+<div><h3>X8 cabinet schematic V2</h3><div class="scroll"><table id="x8tab"><thead><tr><th>Page</th><th>Content</th><th>Devices on page</th></tr></thead><tbody></tbody></table></div></div></div>
+</section>
+
+<section id="v-fuses" hidden>
+<h2>X8 cabinet fuses and relays</h2>
+<p class="meta">From CP 6090 X8 Schematic V2, pages 28 and 29. "Shown on" lists the schematic pages where the tag appears.</p>
+<div class="grid2"><div class="scroll"><table class="stack" id="ftab"><thead><tr><th>Fuse</th><th>Circuit</th><th>Amps</th><th>Shown on</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table class="stack" id="rtab"><thead><tr><th>Relay</th><th>Circuit</th><th>Shown on</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="v-torques" hidden>
+<h2>Cylinder clevis bolt torques</h2>
+<p class="meta">From "RH400 cylinder clevis bolts" slides (Cat procedure M0072216-11, dated 21/02/2025). Tighten in three steps, cross pattern. Clevis gap X or "a" is 1.5 to 3.0 mm, the same at opposite points. Replace any missing or broken bolts with new.</p>
+<div class="grid2" id="tq"></div>
+<div class="panel" style="margin-top:18px"><b>Clam cylinder notes.</b> M30x2 twelve-point screws, 36 mm A/F, grade 10.9. Hand-tighten crosswise until finger tight, check gap "a", then torque. Step 1 may use an impact wrench; steps 2 and 3 must use a torque wrench. Seal exposed threads with Anti Seize 8155. Reference: test and assembly instruction Id 923418 (MH-Id 542466).</div>
+</section>
+
+<section id="v-mcv" hidden>
+<h2>MCV numbering and secondary reliefs</h2>
+<p class="meta">Diagram by Rakich Machinery. Colours: boom green, stick orange, bucket purple, clam blue. Each spool has one extend and one retract secondary relief, shown beside its MCV.</p>
+<img src="mcv.jpg" alt="MCV positions diagram showing MCV 1 to 4 and the clam MCV with colour-coded secondary relief positions" width="1800" height="1015">
+<h3>Spool order read from the diagram</h3>
+<p class="meta">Main cartridges left to right as drawn. Read off the picture, so confirm on the machine.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Block</th><th>Spool 1</th><th>Spool 2</th><th>Spool 3</th></tr></thead><tbody>
+<tr><td>MCV 1</td><td>Boom</td><td>Stick</td><td>Bucket</td></tr>
+<tr><td>MCV 2</td><td>Stick</td><td>Bucket</td><td>Boom</td></tr>
+<tr><td>MCV 3</td><td>Stick</td><td>Boom</td><td>Bucket</td></tr>
+<tr><td>MCV 4</td><td>Bucket</td><td>Stick</td><td>Boom</td></tr>
+<tr><td>Clam MCV</td><td>Clam: extend and retract (open)</td><td></td><td></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="v-sources" hidden>
+<h2>Documents in this reference</h2>
+<div class="scroll"><table class="stack" id="stab"><thead><tr><th>Source</th><th>File</th><th>Entries</th><th>What was taken</th></tr></thead><tbody></tbody></table></div>
+<h3>Reading the results</h3>
+<p>Every entry shows its document and PDF page, so you can open the original to confirm. Entries marked <span class="chk">check</span> were read from a cut-off table row or from the electrical catalogue's free layout; the number is right but the wording or a digit may need a look at the page. The electrical catalogue covers all 6015 to 6090 shovels, so confirm an item applies to the 6090.</p>
+<p>Site material numbers (Mat) come from the hose index and are this site's SAP numbers. Where the hose hardware list (pages 34 and 35) shows a different Mat number from the index page, the entry says so.</p>
+</section>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC={CAT:['Cat parts manual','EM0299430001.pdf','Cat 6090 FS parts manual EM030104 (S/N DHS90023). Every parts list: ref, part no., qty, name, group.'],HOSE:['Hose index','Open 6090 EX006 Hose Index.pdf','EX006 hose index Rev 8.0: hose codes with Cat, HDS and site Mat numbers, plus the fitting kit from the hardware list.'],ELEC:['Electrical catalogue','New Electrical Catalogue.pdf','Electrical parts catalogue EM028368-01 (6015 to 6090). Descriptions read from the page layout.'],SCH:['Wiring schematic','6090 WIRING SCHEMATIC 400014_3739048-en.pdf','Electrical parts list (sheets 275 to 294): device tag, part no., location, schematic sheet and column. The satellite tower file is a subset of this list and matched it row for row.']};
+let F,R=[],hay=[],shown=60,hits=[],ref=null;
+const st={src:new Set(Object.keys(SRC)),sys:'',ck:false};
+const norm=s=>s.toLowerCase().replace(/[\s\-–.]/g,'');
+function load(){
+ fetch('parts.json').then(r=>r.json()).then(d=>{F=d.fields;R=d.rows.map(a=>Object.fromEntries(F.map((f,i)=>[f,a[i]])));
+  hay=R.map(r=>{const t=[r.part,r.cat,r.hds,r.sap,r.ref,r.desc,r.component,r.system,r.note].join(' ');return t.toLowerCase()+' '+norm(t)});
+  const sys=[...new Set(R.map(r=>r.system))].sort();
+  $('#sys').innerHTML+=sys.map(s=>`<option>${esc(s)}</option>`).join('');
+  chips();hosesInit();sourcesInit();run();
+ }).catch(()=>{$('#count').textContent='Could not load the parts data. Reload the page.'});
+ fetch('ref.json').then(r=>r.json()).then(d=>{ref=d;schemInit();fuseInit()});
+}
+function chips(){
+ const c={};R.forEach(r=>c[r.src]=(c[r.src]||0)+1);
+ $('#srcf').innerHTML=Object.keys(SRC).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${st.src.has(k)}">${esc(SRC[k][0])} · ${c[k]||0}</button>`).join('');
+}
+$('#srcf').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;
+ if(st.src.size===4){st.src=new Set([k])}else if(st.src.has(k)){st.src.delete(k);if(!st.src.size)st.src=new Set(Object.keys(SRC))}else st.src.add(k);
+ chips();run()});
+$('#sys').addEventListener('change',e=>{st.sys=e.target.value;run()});
+$('#onlyck').addEventListener('change',e=>{st.ck=e.target.checked;run()});
+let tmr;$('#q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,120)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();run();if(location.hash!=='#search'&&location.hash)location.hash='search'});
+function run(){
+ const raw=$('#q').value.trim();try{localStorage.setItem('q6090',raw)}catch(e){}
+ const toks=raw.toLowerCase().split(/\s+/).filter(Boolean);
+ hits=[];
+ for(let i=0;i<R.length;i++){const r=R[i];
+  if(!st.src.has(r.src))continue;if(st.sys&&r.system!==st.sys)continue;if(st.ck&&r.conf!=='check'&&!/check/.test(r.note))continue;
+  if(toks.length&&!toks.every(t=>hay[i].includes(t)||hay[i].includes(norm(t))))continue;
+  let sc=0;if(toks.length){const p=norm(r.part+' '+r.ref);toks.forEach(t=>{if(p.includes(norm(t)))sc+=10});if(norm(r.part)===norm(raw)||norm(r.ref)===norm(raw))sc+=50}
+  hits.push([sc,i]);}
+ hits.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);shown=60;draw();
+}
+function card(r){
+ const s=SRC[r.src];const nums=[];
+ if(r.cat&&r.cat!==r.part)nums.push(`Cat <b>${esc(r.cat)}</b>`);if(r.hds)nums.push(`HDS <b>${esc(r.hds)}</b>`);if(r.sap&&r.sap!==r.part)nums.push(`Mat <b>${esc(r.sap)}</b>`);
+ if(r.src==='HOSE'&&r.sap&&r.sap===r.part)nums.push(`Mat <b>${esc(r.sap)}</b> (site no.)`);
+ if(r.qty)nums.push(`Qty ${esc(r.qty)}`);
+ const ck=r.conf==='check'||/ – check|check the original/.test(r.note);
+ return `<li class="card"><div>${r.ref?`<span class="tag">${esc(r.ref)}</span>`:''}${r.part?`<button class="pn" data-p="${esc(r.part)}" title="Copy">${esc(r.part)}</button>`:'<span class="meta">no part no. given</span>'}</div>
+ <div class="src"><b>${esc(s[0])}</b>PDF page ${esc(r.page)}</div>
+ <div class="desc">${esc(r.desc)}</div>
+ <div class="meta" style="grid-column:1/-1">${esc(r.system)} › ${esc(r.component)}</div>
+ ${nums.length?`<div class="nums">${nums.map(n=>`<span>${n}</span>`).join('')}</div>`:''}
+ ${r.note?`<div class="note">${ck?'<span class="chk">check </span>':''}${esc(r.note)}</div>`:''}</li>`;
+}
+function draw(){
+ const q=$('#q').value.trim();
+ $('#count').textContent=q?`${hits.length.toLocaleString()} matches for "${q}"`:`${hits.length.toLocaleString()} entries. Type to search; tap a part number to copy it.`;
+ $('#res').innerHTML=hits.length?hits.slice(0,shown).map(h=>card(R[h[1]])).join(''):'<li class="empty">Nothing found. Try fewer words, or the number without dashes.</li>';
+ $('#more').hidden=hits.length<=shown;$('#more').textContent=`Show more (${(hits.length-shown).toLocaleString()} left)`;
+}
+$('#more').addEventListener('click',()=>{shown+=60;draw()});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.pn');if(b){const p=b.dataset.p;navigator.clipboard?.writeText(p).then(()=>toast(`Copied ${p}`),()=>toast(p));return}
+ const h=e.target.closest('[data-find]');if(h){$('#q').value=h.dataset.find;location.hash='search';run();window.scrollTo(0,0)}
+});
+function hosesInit(){
+ const H=R.filter(r=>r.src==='HOSE');const areas=[...new Set(H.map(r=>r.component))];
+ $('#harea').innerHTML='<option value="">All areas</option>'+areas.map(a=>`<option>${esc(a)}</option>`).join('');
+ const dr=()=>{const a=$('#harea').value;$('#htab tbody').innerHTML=H.filter(r=>!a||r.component===a).map(r=>`<tr><td><button class="pn" style="font-size:20px" data-find="${esc(r.ref)}">${esc(r.ref)}</button></td><td class="n">${esc(r.cat)}</td><td class="n">${esc(r.hds)}</td><td class="n">${esc(r.sap)}${/check/.test(r.note)?' <span class="chk">check</span>':''}</td><td class="n">${esc(r.page)}</td></tr>`).join('')};
+ $('#harea').addEventListener('change',dr);dr();
+}
+function schemInit(){
+ const dr=()=>{const q=$('#shq').value.toLowerCase().trim();
+  $('#shtab tbody').innerHTML=ref.sheets.filter(s=>!q||(s[0]+' '+s[1]).toLowerCase().includes(q)).map(s=>`<tr><td class="n">${s[0]}</td><td>${esc(s[1])}</td></tr>`).join('');
+  const dev={};Object.entries(ref.x8idx).forEach(([d,ps])=>ps.forEach(p=>(dev[p]=dev[p]||[]).push(d)));
+  $('#x8tab tbody').innerHTML=Object.entries(ref.x8toc).filter(([p,t])=>!q||(p+' '+t+' '+(dev[p]||[]).join(' ')).toLowerCase().includes(q)).map(([p,t])=>`<tr><td class="n">${p}</td><td>${esc(t)}</td><td class="meta">${esc((dev[p]||[]).sort().join(', '))}</td></tr>`).join('')};
+ $('#shq').addEventListener('input',dr);dr();
+}
+function fuseInit(){
+ const on=id=>esc((ref.x8idx[id]||[]).join(', '));
+ $('#ftab tbody').innerHTML=ref.x8.fuses.map(f=>`<tr><td><b>${esc(f.id)}</b></td><td>${esc(f.fn)}</td><td class="n">${esc(f.amps)} A</td><td class="n">${on(f.id)}</td></tr>`).join('');
+ $('#rtab tbody').innerHTML=ref.x8.relays.map(f=>`<tr><td><b>${esc(f.id)}</b></td><td>${esc(f.fn)}</td><td class="n">${on(f.id)}</td></tr>`).join('');
+}
+const TQ=[['Boom cylinder (eye, about 771 kg)',[1450,2300,2900],[1410,2200,2820]],['Stick cylinder (yoke, about 760 kg)',[850,1350,1700],[800,1260,1596]],['Bucket cylinder (yoke, about 745 kg)',[850,1350,1700],[800,1260,1596]],['Clam cylinder (M30x2, 12-point)',[850,1350,1700],[800,1260,1596]]];
+const lb=n=>Math.round(n*0.7376);
+$('#tq').innerHTML=TQ.map(([n,g,l])=>`<div class="panel"><h3 style="margin-top:0">${n}</h3><div class="scroll"><table class="torq"><thead><tr><th>Bolt coating</th><th>Step 1</th><th>Step 2</th><th>Step 3</th></tr></thead><tbody>
+<tr><td>Galvanic zinc</td>${g.map(v=>`<td class="n">${v} N·m<br><span class="meta">${lb(v)} lb ft</span></td>`).join('')}</tr>
+<tr><td>Laminar zinc</td>${l.map(v=>`<td class="n">${v} N·m<br><span class="meta">${lb(v)} lb ft</span></td>`).join('')}</tr></tbody></table></div></div>`).join('');
+function sourcesInit(){
+ const c={};R.forEach(r=>c[r.src]=(c[r.src]||0)+1);
+ const extra=[['Satellite tower part numbers','Sattelite tower part numbersDoc1.pdf','(in wiring schematic)','Control panel switch legend and part list. Switch names (e.g. -3S1 engine start LH) were added to the matching schematic entries.'],['X8 cabinet schematic','CP 6090 X8 Schematic V2.pdf','133 tags','Page index, fuse list (p.28) and relay list (p.29). See the Schematics and X8 tabs.'],['Clevis bolt torques','RH400 cylinder clevis bolts.pdf','4 cylinders','Torque steps and notes. See the Clevis torques tab.'],['MCV positions','IMG_3863.PNG','1 diagram','See the MCV reliefs tab.']];
+ $('#stab tbody').innerHTML=Object.entries(SRC).map(([k,s])=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td class="n">${(c[k]||0).toLocaleString()}</td><td>${esc(s[2])}</td></tr>`).join('')+extra.map(e=>`<tr><td><b>${esc(e[0])}</b></td><td>${esc(e[1])}</td><td class="n">${esc(e[2])}</td><td>${esc(e[3])}</td></tr>`).join('');
+}
+const views=['search','hoses','schematics','fuses','torques','mcv','sources'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'search';
+ views.forEach(n=>$('#v-'+n).hidden=n!==v);
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+v))}
+window.addEventListener('hashchange',route);route();
+try{$('#q').value=localStorage.getItem('q6090')||''}catch(e){}
+load();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
