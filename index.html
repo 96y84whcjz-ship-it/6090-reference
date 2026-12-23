@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="965dd2cb88">
+<meta name="app-version" content="0a0f15b20c">
 
 <meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Works like a parts counter lookup on a phone.">
 <link rel="stylesheet" href="fonts.css">
@@ -74,6 +74,30 @@ img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);b
 p{max-width:70ch}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts button,.acts a{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.acts .add{border-color:var(--yi);background:var(--y);color:var(--yi)}
+.acts .add[aria-pressed=true]{background:var(--yi);color:var(--y)}
+#jbar{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--yi);color:var(--y);display:flex;justify-content:center;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#jbar[hidden],#jp[hidden],#pv[hidden]{display:none}
+#jbar button{background:var(--y);color:var(--yi);border:0;font:800 20px "Barlow Condensed",sans-serif;min-height:48px;padding:0 22px;border-radius:10px;width:min(100%,520px)}
+body.hasj{padding-bottom:76px}
+#jp{position:fixed;inset:0;z-index:7;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) max(24px,env(safe-area-inset-bottom))}
+#jp h2{font:800 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.jl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.jl li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.jl .q{display:flex;align-items:center;gap:6px}.jl .q button{min-width:44px;padding:0}.jl .q b{font:800 22px "Barlow Condensed",sans-serif;min-width:2ch;text-align:center}
+.jrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.jrow .main{background:var(--y);color:var(--yi);border-color:var(--yi);font-size:17px;padding:0 20px}
+#jtxt{width:100%;min-height:120px;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#pv{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+#pv .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--y);color:var(--yi);padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top))}
+#pv .bar button{background:#fff;color:#16140f;border-color:var(--yi);min-width:44px}
+#pv .t{flex:1 1 0;font:800 18px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pvs{flex:1;overflow:auto;background:#fff;overscroll-behavior:contain}
+#pvi{display:block;width:100%;height:auto;max-width:none}
+#pv .foot{background:var(--y);color:var(--yi);padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pv .foot button{background:#fff;color:#16140f;border-color:var(--yi)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.src{grid-column:1;grid-row:auto;text-align:left}.src b{display:inline;margin-right:6px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.stack td:empty{display:none}}
@@ -150,12 +174,27 @@ p{max-width:70ch}
 </section>
 </div></main>
 <div class="toast" id="toast" role="status"></div>
+<div id="jbar" hidden><button type="button" id="jopen">Job list</button></div>
+<section id="jp" hidden role="dialog" aria-modal="true" aria-labelledby="jph"><div class="wrap">
+<div class="jrow" style="margin-top:0"><button type="button" id="jclose">‹ Back to parts</button></div>
+<h2 id="jph">Job list</h2>
+<p class="meta">Change quantities here, then Copy and paste into the job card.</p>
+<ul class="jl" id="jl"></ul>
+<div class="jrow"><button type="button" class="main" id="jcopy">Copy list</button><button type="button" id="jshare" hidden>Share…</button><button type="button" id="jclear">Clear list</button><button type="button" id="jundo" hidden>Undo clear</button></div>
+<label class="meta" for="jtxt">What gets copied:</label>
+<textarea id="jtxt" readonly></textarea>
+</div></section>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Part drawing">
+<div class="bar"><button type="button" id="pvx">‹ Back</button><span class="t" id="pvt"></span><button type="button" id="pvo" aria-label="Zoom out">−</button><button type="button" id="pvz" aria-label="Zoom in">+</button></div>
+<div id="pvs"><img id="pvi" alt=""></div>
+<div class="foot"><span id="pvn" style="flex:1 1 200px"></span><button type="button" id="pvp">‹ Prev</button><button type="button" id="pvnx">Next ›</button><button type="button" id="pva" class="add">+ Job list</button></div>
+</div>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC={CAT:['Cat parts manual','EM0299430001.pdf','Cat 6090 FS parts manual EM030104 (S/N DHS90023). Every parts list: ref, part no., qty, name, group.'],HOSE:['Hose index','Open 6090 EX006 Hose Index.pdf','EX006 hose index Rev 8.0: hose codes with Cat, HDS and site Mat numbers, plus the fitting kit from the hardware list.'],ELEC:['Electrical catalogue','New Electrical Catalogue.pdf','Electrical parts catalogue EM028368-01 (6015 to 6090). Descriptions read from the page layout.'],SCH:['Wiring schematic','6090 WIRING SCHEMATIC 400014_3739048-en.pdf','Electrical parts list (sheets 275 to 294): device tag, part no., location, schematic sheet and column. The satellite tower file is a subset of this list and matched it row for row.']};
-let F,R=[],hay=[],shown=60,hits=[],ref=null;
+let F,R=[],hay=[],shown=60,hits=[],ref=null,PICS=null;const APP=!!document.querySelector('meta[name=app-version]');
 const st={src:new Set(Object.keys(SRC)),sys:'',ck:false};
 const norm=s=>s.toLowerCase().replace(/[\s\-–.]/g,'');
 function load(){
@@ -166,6 +205,7 @@ function load(){
   chips();hosesInit();sourcesInit();run();
  }).catch(()=>{$('#count').textContent='Could not load the parts data. Reload the page.'});
  fetch('ref.json').then(r=>r.json()).then(d=>{ref=d;schemInit();fuseInit()});
+ fetch('pics/cat_pics.json').then(r=>r.ok?r.json():null).then(d=>{if(d){PICS=d;draw()}}).catch(()=>{});
 }
 function chips(){
  const c={};R.forEach(r=>c[r.src]=(c[r.src]||0)+1);
@@ -189,7 +229,14 @@ function run(){
   hits.push([sc,i]);}
  hits.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);shown=60;draw();
 }
-function card(r){
+function pics(r){
+ if(r.src==='CAT')return PICS&&PICS[r.page+':'+r.ref]?PICS[r.page+':'+r.ref].map(p=>`pics/cat/${p}.png`):[];
+ if(APP&&r.src==='HOSE')return [`pics/hose/${r.page}.jpg`];
+ if(APP&&r.src==='ELEC')return [`pics/elec/${r.page}.jpg`];
+ return [];
+}
+const jkey=r=>(r.part||r.ref||r.desc)+'|'+r.src;
+function card(r,i){
  const s=SRC[r.src];const nums=[];
  if(r.cat&&r.cat!==r.part)nums.push(`Cat <b>${esc(r.cat)}</b>`);if(r.hds)nums.push(`HDS <b>${esc(r.hds)}</b>`);if(r.sap&&r.sap!==r.part)nums.push(`Mat <b>${esc(r.sap)}</b>`);
  if(r.src==='HOSE'&&r.sap&&r.sap===r.part)nums.push(`Mat <b>${esc(r.sap)}</b> (site no.)`);
@@ -200,17 +247,52 @@ function card(r){
  <div class="desc">${esc(r.desc)}</div>
  <div class="meta" style="grid-column:1/-1">${esc(r.system)} › ${esc(r.component)}</div>
  ${nums.length?`<div class="nums">${nums.map(n=>`<span>${n}</span>`).join('')}</div>`:''}
- ${r.note?`<div class="note">${ck?'<span class="chk">check </span>':''}${esc(r.note)}</div>`:''}</li>`;
+ ${r.note?`<div class="note">${ck?'<span class="chk">check </span>':''}${esc(r.note)}</div>`:''}
+ <div class="acts"><button type="button" class="add" data-add="${i}" aria-pressed="${!!J[jkey(r)]}">${J[jkey(r)]?'✓ In job list ('+J[jkey(r)].qty+')':'+ Job list'}</button>${pics(r).length?`<button type="button" data-pic="${i}">${r.src==='CAT'?'Drawing':'Picture'}</button>`:''}${APP&&r.src==='SCH'&&/sheet (\d+)/.test(r.note)?`<a href="wiring.html#s6090-${r.note.match(/sheet (\d+)/)[1]}">Wiring sheet ${r.note.match(/sheet (\d+)/)[1]}</a>`:''}</div></li>`;
 }
 function draw(){
  const q=$('#q').value.trim();
- $('#count').textContent=q?`${hits.length.toLocaleString()} matches for "${q}"`:`${hits.length.toLocaleString()} entries. Type to search; tap a part number to copy it.`;
- $('#res').innerHTML=hits.length?hits.slice(0,shown).map(h=>card(R[h[1]])).join(''):'<li class="empty">Nothing found. Try fewer words, or the number without dashes.</li>';
+ $('#count').textContent=q?`${hits.length.toLocaleString()} matches for "${q}"`:`${hits.length.toLocaleString()} entries. Type to search. Tap a part number to copy it, or + Job list to build a list for the job card.`;
+ $('#res').innerHTML=hits.length?hits.slice(0,shown).map(h=>card(R[h[1]],h[1])).join(''):'<li class="empty">Nothing found. Try fewer words, or the number without dashes.</li>';
  $('#more').hidden=hits.length<=shown;$('#more').textContent=`Show more (${(hits.length-shown).toLocaleString()} left)`;
 }
 $('#more').addEventListener('click',()=>{shown+=60;draw()});
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+// ---- job list ----
+let J={},undo=null;try{J=JSON.parse(localStorage.getItem('job6090')||'{}')||{}}catch(e){J={}}
+const jsave=()=>{try{localStorage.setItem('job6090',JSON.stringify(J))}catch(e){}jbar()};
+function jadd(r){const k=jkey(r);if(J[k])J[k].qty++;else J[k]={part:r.part,desc:r.desc,qty:1,src:r.src,sap:r.sap&&r.sap!==r.part?r.sap:'',hds:r.hds||'',cat:r.cat&&r.cat!==r.part?r.cat:'',ref:r.ref||'',where:r.component||'',t:Date.now()};jsave();toast(`Added ${r.part||r.ref} to job list`)}
+function jtext(){const L=Object.values(J).sort((a,b)=>a.t-b.t);if(!L.length)return '';
+ return L.map(x=>{const extra=[x.sap&&'Mat '+x.sap,x.cat&&'Cat '+x.cat,x.hds&&'HDS '+x.hds].filter(Boolean).join(', ');return `${x.qty} x ${x.part||x.ref} - ${x.desc}${extra?' ('+extra+')':''}`}).join('\n')}
+function jbar(){const n=Object.keys(J).length,tot=Object.values(J).reduce((a,x)=>a+x.qty,0);$('#jbar').hidden=!n;document.body.classList.toggle('hasj',!!n);$('#jopen').textContent=`Job list · ${n} part${n===1?'':'s'}${tot>n?', '+tot+' items':''}`}
+function jdraw(){const L=Object.entries(J).sort((a,b)=>a[1].t-b[1].t);
+ $('#jl').innerHTML=L.length?L.map(([k,x])=>`<li><div><span class="pn" style="text-decoration:none">${esc(x.part||x.ref)}</span><div>${esc(x.desc)}</div><div class="meta">${esc([x.sap&&'Mat '+x.sap,x.cat&&'Cat '+x.cat,x.hds&&'HDS '+x.hds,SRC[x.src]?.[0]].filter(Boolean).join(' · '))}</div></div><div class="q"><button type="button" data-jm="${esc(k)}" aria-label="One less">−</button><b>${x.qty}</b><button type="button" data-jp="${esc(k)}" aria-label="One more">+</button></div></li>`).join(''):'<li><div class="meta">The list is empty. Tap “+ Job list” on any part to add it.</div></li>';
+ $('#jtxt').value=jtext();$('#jundo').hidden=!undo}
+$('#jopen').onclick=()=>{$('#jp').hidden=false;document.body.style.overflow='hidden';jdraw()};
+$('#jclose').onclick=()=>{$('#jp').hidden=true;document.body.style.overflow='';draw()};
+$('#jl').addEventListener('click',e=>{const m=e.target.closest('[data-jm]'),p=e.target.closest('[data-jp]');
+ if(p){J[p.dataset.jp].qty++}else if(m){const k=m.dataset.jm;if(--J[k].qty<1)delete J[k]}else return;undo=null;jsave();jdraw()});
+$('#jcopy').onclick=()=>{const t=jtext();if(!t)return;navigator.clipboard?.writeText(t).then(()=>toast('Job list copied. Paste it into the job card.'),()=>{$('#jtxt').select();toast('Select the text below and copy it')})};
+if(navigator.share)$('#jshare').hidden=false;
+$('#jshare').onclick=()=>{const t=jtext();if(t)navigator.share({title:'Parts for job card',text:t}).catch(()=>{})};
+$('#jclear').onclick=()=>{if(!Object.keys(J).length)return;undo=J;J={};jsave();jdraw();toast('List cleared')};
+$('#jundo').onclick=()=>{if(undo){J=undo;undo=null;jsave();jdraw()}};
+jbar();
+// ---- drawings ----
+let pvL=[],pvI=0,pvR=null,pz=1;
+function pvShow(){const r=pvR,u=pvL[pvI];$('#pvi').src=u;$('#pvi').alt=`${SRC[r.src][0]} picture for ${r.part}`;
+ $('#pvt').textContent=`${r.part||''} ${r.desc}`;
+ $('#pvn').textContent=r.src==='CAT'?`Callout ${r.ref} on this drawing${pvL.length>1?` · drawing ${pvI+1} of ${pvL.length}`:''}`:`${SRC[r.src][0]}, PDF page ${r.page}${r.src==='HOSE'?' · hose '+r.ref:''}`;
+ $('#pvp').hidden=$('#pvnx').hidden=pvL.length<2;$('#pvi').style.width=pz*100+'%';$('#pvs').scrollTo(0,0)}
+function pvOpen(i){pvR=R[i];pvL=pics(pvR);pvI=0;try{pz=+localStorage.getItem('pz6090')||1}catch(e){pz=1};$('#pv').hidden=false;document.body.style.overflow='hidden';$('#pva').dataset.add=i;pvShow()}
+const pzSet=z=>{const s=$('#pvs'),cx=(s.scrollLeft+s.clientWidth/2)/s.scrollWidth,cy=(s.scrollTop+s.clientHeight/2)/s.scrollHeight;pz=Math.max(1,Math.min(5,z));$('#pvi').style.width=pz*100+'%';s.scrollTo(cx*s.scrollWidth-s.clientWidth/2,cy*s.scrollHeight-s.clientHeight/2);try{localStorage.setItem('pz6090',pz)}catch(e){}};
+$('#pvz').onclick=()=>pzSet(pz*1.5);$('#pvo').onclick=()=>pzSet(pz/1.5);
+$('#pvx').onclick=()=>{$('#pv').hidden=true;document.body.style.overflow=''};
+$('#pvp').onclick=()=>{pvI=(pvI+pvL.length-1)%pvL.length;pvShow()};$('#pvnx').onclick=()=>{pvI=(pvI+1)%pvL.length;pvShow()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pv').hidden)$('#pvx').click();else if(!$('#jp').hidden)$('#jclose').click()}});
 document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]');if(a){const r=R[+a.dataset.add];jadd(r);if($('#pv').hidden)draw();return}
+ const pc=e.target.closest('[data-pic]');if(pc){pvOpen(+pc.dataset.pic);return}
  const b=e.target.closest('.pn');if(b){const p=b.dataset.p;navigator.clipboard?.writeText(p).then(()=>toast(`Copied ${p}`),()=>toast(p));return}
  const h=e.target.closest('[data-find]');if(h){$('#q').value=h.dataset.find;location.hash='search';run();window.scrollTo(0,0)}
 });
