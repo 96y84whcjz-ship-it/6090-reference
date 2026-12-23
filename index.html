@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="0a0f15b20c">
+<meta name="app-version" content="269445077b">
 
 <meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Works like a parts counter lookup on a phone.">
 <link rel="stylesheet" href="fonts.css">
@@ -74,6 +74,9 @@ img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);b
 p{max-width:70ch}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.card.th{position:relative;padding-right:calc(min(36%,150px) + 26px)}
+.thumb{position:absolute;right:12px;top:12px;bottom:12px;width:min(36%,150px);padding:4px;min-height:0;background:#fff;border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .acts button,.acts a{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
 .acts .add{border-color:var(--yi);background:var(--y);color:var(--yi)}
@@ -95,7 +98,16 @@ body.hasj{padding-bottom:76px}
 #pv .bar button{background:#fff;color:#16140f;border-color:var(--yi);min-width:44px}
 #pv .t{flex:1 1 0;font:800 18px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pvs{flex:1;overflow:auto;background:#fff;overscroll-behavior:contain}
+#pvw{position:relative;width:100%}
 #pvi{display:block;width:100%;height:auto;max-width:none}
+.co{position:absolute;min-height:0;padding:0;border:2px solid rgba(30,120,255,.75);background:rgba(30,120,255,.12);border-radius:5px}
+.co::before{content:'';position:absolute;inset:-10px}
+.co.me{background:rgba(244,180,0,.6);border-color:#c62828}
+.co.in{background:rgba(0,160,90,.35);border-color:#00804a}
+#cop{position:absolute;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9;background:var(--card);color:var(--ink);border:2px solid var(--yi);border-radius:12px;padding:10px 12px;max-height:50vh;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#cop[hidden]{display:none}
+#cop .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#cop .r:last-of-type{border:0}
 #pv .foot{background:var(--y);color:var(--yi);padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #pv .foot button{background:#fff;color:#16140f;border-color:var(--yi)}
 [hidden]{display:none!important}
@@ -186,7 +198,8 @@ body.hasj{padding-bottom:76px}
 </div></section>
 <div id="pv" hidden role="dialog" aria-modal="true" aria-label="Part drawing">
 <div class="bar"><button type="button" id="pvx">‹ Back</button><span class="t" id="pvt"></span><button type="button" id="pvo" aria-label="Zoom out">−</button><button type="button" id="pvz" aria-label="Zoom in">+</button></div>
-<div id="pvs"><img id="pvi" alt=""></div>
+<div id="pvs"><div id="pvw"><img id="pvi" alt=""></div></div>
+<div id="cop" hidden></div>
 <div class="foot"><span id="pvn" style="flex:1 1 200px"></span><button type="button" id="pvp">‹ Prev</button><button type="button" id="pvnx">Next ›</button><button type="button" id="pva" class="add">+ Job list</button></div>
 </div>
 <script>
@@ -236,13 +249,14 @@ function pics(r){
  return [];
 }
 const jkey=r=>(r.part||r.ref||r.desc)+'|'+r.src;
-function card(r,i){
+const thumb=u=>u.replace('pics/','pics/thumb/').replace(/\.png$/,'.jpg');
+function card(r,i){const pl=pics(r);
  const s=SRC[r.src];const nums=[];
  if(r.cat&&r.cat!==r.part)nums.push(`Cat <b>${esc(r.cat)}</b>`);if(r.hds)nums.push(`HDS <b>${esc(r.hds)}</b>`);if(r.sap&&r.sap!==r.part)nums.push(`Mat <b>${esc(r.sap)}</b>`);
  if(r.src==='HOSE'&&r.sap&&r.sap===r.part)nums.push(`Mat <b>${esc(r.sap)}</b> (site no.)`);
  if(r.qty)nums.push(`Qty ${esc(r.qty)}`);
  const ck=r.conf==='check'||/ – check|check the original/.test(r.note);
- return `<li class="card"><div>${r.ref?`<span class="tag">${esc(r.ref)}</span>`:''}${r.part?`<button class="pn" data-p="${esc(r.part)}" title="Copy">${esc(r.part)}</button>`:'<span class="meta">no part no. given</span>'}</div>
+ return `<li class="card${pl.length?' th':''}">${pl.length?`<button type="button" class="thumb" data-pic="${i}" aria-label="Open ${r.src==='CAT'?'drawing':'picture'}"><img src="${thumb(pl[0])}" alt="" loading="lazy"></button>`:''}<div>${r.ref?`<span class="tag">${esc(r.ref)}</span>`:''}${r.part?`<button class="pn" data-p="${esc(r.part)}" title="Copy">${esc(r.part)}</button>`:'<span class="meta">no part no. given</span>'}</div>
  <div class="src"><b>${esc(s[0])}</b>PDF page ${esc(r.page)}</div>
  <div class="desc">${esc(r.desc)}</div>
  <div class="meta" style="grid-column:1/-1">${esc(r.system)} › ${esc(r.component)}</div>
@@ -282,12 +296,27 @@ jbar();
 let pvL=[],pvI=0,pvR=null,pz=1;
 function pvShow(){const r=pvR,u=pvL[pvI];$('#pvi').src=u;$('#pvi').alt=`${SRC[r.src][0]} picture for ${r.part}`;
  $('#pvt').textContent=`${r.part||''} ${r.desc}`;
- $('#pvn').textContent=r.src==='CAT'?`Callout ${r.ref} on this drawing${pvL.length>1?` · drawing ${pvI+1} of ${pvL.length}`:''}`:`${SRC[r.src][0]}, PDF page ${r.page}${r.src==='HOSE'?' · hose '+r.ref:''}`;
- $('#pvp').hidden=$('#pvnx').hidden=pvL.length<2;$('#pvi').style.width=pz*100+'%';$('#pvs').scrollTo(0,0)}
+ $('#pvn').textContent=r.src==='CAT'?`Callout ${r.ref} in yellow. Tap any number to add it${pvL.length>1?` · drawing ${pvI+1} of ${pvL.length}`:''}`:`${SRC[r.src][0]}, PDF page ${r.page}${r.src==='HOSE'?' · hose '+r.ref:''}`;
+ $('#pvp').hidden=$('#pvnx').hidden=pvL.length<2;$('#pvw').style.width=pz*100+'%';$('#pvs').scrollTo(0,0);$('#cop').hidden=true;coDraw()}
+// tappable callout numbers on Cat drawings
+let CO=null,DR=null;
+fetch('pics/callouts.json').then(r=>r.ok?r.json():null).then(d=>{CO=d}).catch(()=>{});
+function drIndex(){if(DR||!PICS)return;DR={};R.forEach((r,i)=>{if(r.src!=='CAT')return;(PICS[r.page+':'+r.ref]||[]).forEach(p=>{const d=DR[p]=DR[p]||{};(d[r.ref]=d[r.ref]||[]).push(i)})})}
+const pgOf=u=>+(u.match(/cat\/(\d+)\.png$/)||[])[1];
+const coRefs=t=>{const m=t.match(/^(\d+)-(\d+)$/);if(!m)return [t];const a=[];for(let k=+m[1];k<=+m[2];k++)a.push(String(k));return a};
+function coDraw(){$('#pvw').querySelectorAll('.co').forEach(e=>e.remove());const pg=pgOf(pvL[pvI]||'');if(!pg||!CO||!CO[pg])return;drIndex();
+ $('#pvw').insertAdjacentHTML('beforeend',CO[pg].map(([t,x,y,w,h],k)=>{const rs=coRefs(t).flatMap(f=>(DR[pg]||{})[f]||[]);if(!rs.length)return '';
+  const me=coRefs(t).includes(pvR.ref),inj=rs.some(i=>J[jkey(R[i])]);
+  return `<button type="button" class="co${me?' me':inj?' in':''}" data-co="${k}" style="left:${x/10-.6}%;top:${y/10-.4}%;width:${w/10+1.2}%;height:${h/10+.8}%" aria-label="Callout ${esc(t)}"></button>`}).join(''))}
+function copShow(k){const pg=pgOf(pvL[pvI]);const t=CO[pg][k][0];const rs=coRefs(t).flatMap(f=>(DR[pg]||{})[f]||[]);
+ $('#cop').innerHTML=`<div class="meta" style="margin-bottom:4px">Callout ${esc(t)}</div>`+rs.map(i=>{const r=R[i],q=J[jkey(r)];return `<div class="r"><div><span class="pn" style="text-decoration:none;font-size:20px">${esc(r.part)}</span> ${esc(r.desc)}<div class="meta">Qty in group ${esc(r.qty||'-')}</div></div><button type="button" class="add" data-coadd="${i}" style="background:var(--y);color:var(--yi);border-color:var(--yi)">${q?'✓ '+q.qty+' · add 1':'+ Job list'}</button></div>`}).join('')+`<div style="margin-top:8px"><button type="button" id="copx">Close</button></div>`;
+ $('#cop').hidden=false}
+$('#pvw').addEventListener('click',e=>{const b=e.target.closest('.co');if(b)copShow(+b.dataset.co)});
+$('#cop').addEventListener('click',e=>{if(e.target.closest('#copx')){$('#cop').hidden=true;return}const a=e.target.closest('[data-coadd]');if(!a)return;e.stopPropagation();jadd(R[+a.dataset.coadd]);const k=[...$('#pvw').querySelectorAll('.co')].length;coDraw();$('#cop').hidden=true;draw()});
 function pvOpen(i){pvR=R[i];pvL=pics(pvR);pvI=0;try{pz=+localStorage.getItem('pz6090')||1}catch(e){pz=1};$('#pv').hidden=false;document.body.style.overflow='hidden';$('#pva').dataset.add=i;pvShow()}
-const pzSet=z=>{const s=$('#pvs'),cx=(s.scrollLeft+s.clientWidth/2)/s.scrollWidth,cy=(s.scrollTop+s.clientHeight/2)/s.scrollHeight;pz=Math.max(1,Math.min(5,z));$('#pvi').style.width=pz*100+'%';s.scrollTo(cx*s.scrollWidth-s.clientWidth/2,cy*s.scrollHeight-s.clientHeight/2);try{localStorage.setItem('pz6090',pz)}catch(e){}};
+const pzSet=z=>{const s=$('#pvs'),cx=(s.scrollLeft+s.clientWidth/2)/s.scrollWidth,cy=(s.scrollTop+s.clientHeight/2)/s.scrollHeight;pz=Math.max(1,Math.min(5,z));$('#pvw').style.width=pz*100+'%';s.scrollTo(cx*s.scrollWidth-s.clientWidth/2,cy*s.scrollHeight-s.clientHeight/2);try{localStorage.setItem('pz6090',pz)}catch(e){}};
 $('#pvz').onclick=()=>pzSet(pz*1.5);$('#pvo').onclick=()=>pzSet(pz/1.5);
-$('#pvx').onclick=()=>{$('#pv').hidden=true;document.body.style.overflow=''};
+$('#pvx').onclick=()=>{$('#pv').hidden=true;$('#cop').hidden=true;document.body.style.overflow=''};
 $('#pvp').onclick=()=>{pvI=(pvI+pvL.length-1)%pvL.length;pvShow()};$('#pvnx').onclick=()=>{pvI=(pvI+1)%pvL.length;pvShow()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pv').hidden)$('#pvx').click();else if(!$('#jp').hidden)$('#jclose').click()}});
 document.addEventListener('click',e=>{
