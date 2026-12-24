@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2954abf10c">
+<meta name="app-version" content="81342b96ec">
 
-<meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Works like a parts counter lookup on a phone.">
+<meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Parts can be collected into a job list and copied for a job card. Works like a parts counter lookup on a phone.">
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* VOICE work tool, used one-handed on site
@@ -206,7 +206,7 @@ body.hasj{padding-bottom:76px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SRC={CAT:['Cat parts manual','EM0299430001.pdf','Cat 6090 FS parts manual EM030104 (S/N DHS90023). Every parts list: ref, part no., qty, name, group.'],HOSE:['Hose index','Open 6090 EX006 Hose Index.pdf','EX006 hose index Rev 8.0: hose codes with Cat, HDS and site Mat numbers, plus the fitting kit from the hardware list.'],ELEC:['Electrical catalogue','New 6090.pdf','Electrical parts catalog EM028368-08 (Jan 2023, 6015 to 6090 FS) with current Cat part numbers. Descriptions read from the page layout. Where the old EM028368-01 catalogue had a different number it is shown in the note, so old numbers still find the part.'],SCH:['Wiring schematic','6090 WIRING SCHEMATIC 400014_3739048-en.pdf','Electrical parts list (sheets 275 to 294): device tag, part no., location, schematic sheet and column. The satellite tower file is a subset of this list and matched it row for row.']};
+const SRC={CAT:['Cat parts manual','EM0299430001.pdf','Cat 6090 FS parts manual EM030104 (S/N DHS90023). Every parts list: ref, part no., qty, name, group.'],HOSE:['Hose index','Hose bible .pptx','EX006 hose index Rev 8.0 (Hose bible PowerPoint, full tables): hose codes with Cat, HDS and site Mat numbers, plus the fitting kit from the hardware list.'],ELEC:['Electrical catalogue','New 6090.pdf','Electrical parts catalog EM028368-08 (Jan 2023, 6015 to 6090 FS) with current Cat part numbers. Descriptions read from the page layout. Where the old EM028368-01 catalogue had a different number it is shown in the note, so old numbers still find the part.'],SCH:['Wiring schematic','6090 WIRING SCHEMATIC 400014_3739048-en.pdf','Electrical parts list (sheets 275 to 294): device tag, part no., location, schematic sheet and column. The satellite tower file is a subset of this list and matched it row for row.']};
 let F,R=[],hay=[],shown=60,hits=[],ref=null,PICS=null;const APP=!!document.querySelector('meta[name=app-version]');
 const st={src:new Set(Object.keys(SRC)),sys:'',ck:false};
 const norm=s=>s.toLowerCase().replace(/[\s\-–.]/g,'');
