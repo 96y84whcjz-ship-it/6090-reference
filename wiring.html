@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="b4178fc1cc">
+<meta name="app-version" content="1f46463f14">
 
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -72,7 +72,7 @@ main{padding:14px max(4vw,16px) 40px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html">Parts</a><a href="wiring.html" aria-current="page">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a></nav>
+<style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="search.html">Search</a><a href="faults.html">Faults</a><a href="index.html">Parts</a><a href="wiring.html" aria-current="page">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="howitworks/index.html">How it works</a><a href="joblog.html">Job log</a></nav>
 <h1>Wiring diagnosis</h1>
 <p class="sub">Type a device tag, wire or terminal (3S7, X1 48, K5, 3A3F1) or a circuit (starter, horn). Tap a sheet to open it, then tap blue cross-references to follow the wire.</p>
 <input id="q" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 3S7, X131, starter" aria-label="Search the wiring schematics">
@@ -148,7 +148,7 @@ function render(){
   return;
  }
  const {parts,sh}=search(q);
- let h='';
+ let h=`<p class="meta"><a href="search.html#q=${encodeURIComponent(q)}" style="color:inherit;font-weight:600">Search the whole app for “${esc(q)}”</a></p>`;
  if(parts.length)h+=`<div class="card"><h3>From the electrical parts list</h3>${parts.slice(0,30).map(p=>`<p><span class="pn">${esc(dv(p.dev))}</span> ${esc(p.function)}${p.desc&&p.desc!==p.function?' · '+esc(p.desc):''}<br><span class="chip">Part ${esc(p.partno)}</span><span class="chip">${esc(p.location)}</span><button class="hit" type="button" data-s="${esc(p.sheet.split('.')[0])}" data-c="${esc(p.sheet.split('.')[1])}" data-q="${esc(p.dev)}" style="display:inline-flex;width:auto;margin:4px 0"><b>${esc(p.sheet.split('.')[0])}</b><span>Open sheet, column ${esc(p.sheet.split('.')[1])}</span></button></p>`).join('')}</div>`;
  h+=sh.length?`<p class="meta">${sh.length} sheet${sh.length>1?'s':''} mention “${esc(q)}”. Most hits first.</p>`+sh.slice(0,80).map(r=>{const cols=[...new Set(r.hits.map(col))].sort((a,b)=>a-b);return `<button class="hit" type="button" data-s="${r.s.n}"><b>${r.s.n}</b><span>${esc(r.s.t||'Sheet '+r.s.n)}</span><small>${cols.length?'col '+cols.join(', '):'title'}</small></button>`}).join(''):`<p class="meta">Nothing on the sheets matches “${esc(q)}”. Try fewer letters, or switch schematic above.</p>`;
  $('#res').innerHTML=h;
@@ -167,7 +167,7 @@ function show(n,c,q){
  let first=null;
  const hs=s.w.map((w,i)=>{let cls='';
   const m=k&&(w.k===k||(k.length>=2&&(w.k.startsWith(k+'/')||w.k.startsWith(k+':')||w.k.startsWith(k+'.')))||(k.length>=3&&w.k.includes(k))||(ws&&norm(ws[0])===w.k&&s.w[i+1]&&s.w[i+1].k===ws[1]));
-  if(m){cls='m';first=first||w}else if(w.x)cls='x';else if(w.d)cls='d';else return '';
+  if(m){cls='m';if(!first||w.k===k&&first.k!==k)first=w}else if(w.x)cls='x';else if(w.d)cls='d';else return '';
   return `<button type="button" class="hs ${cls}" data-i="${i}" style="left:${w[1]/10-.3}%;top:${w[2]/10-.4}%;width:${w[3]/10+.6}%;height:${w[4]/10+.8}%" aria-label="${esc(w[0])}"></button>`}).join('');
  $('#vp').querySelectorAll('.hs').forEach(e=>e.remove());$('#vp').insertAdjacentHTML('beforeend',hs);
  setZoom(zoom,false);
@@ -184,9 +184,11 @@ function setZoom(z,keep=true){const vs=$('#vs'),vp=$('#vp');const cx=keep?(vs.sc
  if(keep)vs.scrollTo(cx*vp.offsetWidth-vs.clientWidth/2,cy*vp.offsetHeight-vs.clientHeight/2)}
 try{zoom=+localStorage.getItem('wzoom')||(innerWidth<700?2.5:1.2)}catch(e){zoom=innerWidth<700?2.5:1.2}
 $('#zi').onclick=()=>setZoom(zoom*1.4);$('#zo').onclick=()=>setZoom(zoom/1.4);
-const close=()=>{$('#v').hidden=true;$('#pop').hidden=true;document.body.style.overflow='';open=null;try{history.replaceState(null,'',location.pathname)}catch(e){}};
+const close=()=>{linked=false;$('#v').hidden=true;$('#pop').hidden=true;document.body.style.overflow='';open=null;try{history.replaceState(null,'',location.pathname)}catch(e){}};
 $('#vx').onclick=close;
-$('#vb').onclick=()=>{const p=stack.pop();if(p)show(p.n,null,p.q);else close()};
+// Opened from a link on another page: Back returns there
+let linked=false;
+$('#vb').onclick=()=>{const p=stack.pop();if(p)show(p.n,null,p.q);else if(linked)history.back();else close()};
 $('#pv').onclick=()=>{stack.push(open);show(open.n-1,null,open.q)};
 $('#nx').onclick=()=>{stack.push(open);show(open.n+1,null,open.q)};
 const goto=()=>{const n=+$('#go').value;if(n){stack.push(open);show(n,null,'')}};
@@ -215,9 +217,12 @@ $('#dl').onclick=async()=>{const b=$('#dl');b.disabled=true;const c=await caches
  await Promise.all([work(),work(),work(),work()]);b.disabled=false;
  if(bad)$('#offs').textContent=`${bad} sheets didn't save. Tap again when you have better signal.`;else offline()};
 
-addEventListener('hashchange',()=>{const m=location.hash.slice(1).match(/^(\w+)-(\d+)$/);if(m&&(!open||open.n!==+m[2]))use(m[1]).then(()=>show(+m[2],null,''))});
-const h=location.hash.slice(1).match(/^(\w+)-(\d+)$/);
-use(h?h[1]:setId).then(()=>{if(h&&cur&&cur.id===h[1])show(+h[2],null,'')});
+// #<set>-<sheet>, then optionally -<tag to highlight> and @<column>, e.g. #s6090-35-2B7
+const link=()=>{const m=location.hash.slice(1).match(/^(\w+)-(\d+)(?:-([^@]*))?(?:@(\d))?$/);if(!m)return null;let q=m[3]||'';try{q=decodeURIComponent(q)}catch(e){}return {set:m[1],n:+m[2],q,c:m[4]?+m[4]:null}};
+const follow=l=>use(l.set).then(()=>{if(cur&&cur.id===l.set)show(l.n,l.c,l.q)});
+addEventListener('hashchange',()=>{const l=link();if(l&&(!open||open.n!==l.n||l.q))follow(l)});
+const l0=link();
+if(l0){linked=history.length>1&&document.referrer.startsWith(location.origin);follow(l0)}else use(setId);
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

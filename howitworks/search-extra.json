@@ -1,0 +1,572 @@
+[
+{
+"t": "How it works: Boom up",
+"s": "All four valves feed the boom cylinders",
+"w": "raise lift hoist boom cylinder extend oil path circuit flow hydraulic",
+"u": "howitworks/index.html#boom-up/1"
+},
+{
+"t": "Boom up: The control sends a pilot signal",
+"s": "You move the right joystick for boom up.",
+"w": "raise lift hoist boom cylinder extend -2Y5 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#boom-up/1"
+},
+{
+"t": "Boom up: Pilot oil moves the spools",
+"s": "The signal from -2Y5 splits four ways, one to the boom spool in each main control valve.",
+"w": "raise lift hoist boom cylinder extend Valve 160 Valve 161 Valve 162 Valve 163 0-35 bar on the spool end",
+"u": "howitworks/index.html#boom-up/2"
+},
+{
+"t": "Boom up: The main pumps make the flow",
+"s": "All eight main pumps draw oil from the tank and push it through their own high pressure filters.",
+"w": "raise lift hoist boom cylinder extend P1 P2 P3 P4 P5 P6 P7 P8 HP filters 30/1-30/8 Cut-off 300 bar Test points M1-M8 P1-P4 LH engine P5-P8 RH engine",
+"u": "howitworks/index.html#boom-up/3"
+},
+{
+"t": "Boom up: Straight through the travel valves",
+"s": "Four of the pumps go to the travel valves on the rotary joint first: P1 and P8 to the right one, P2 and P7 to the left one.",
+"w": "raise lift hoist boom cylinder extend Right travel valve 92/2 Left travel valve 92/1 From P1 + P8 From P2 + P7 To valve 160 To valve 163 P1 + P8: right P2 + P7: left",
+"u": "howitworks/index.html#boom-up/4"
+},
+{
+"t": "Boom up: Into the boom cylinders",
+"s": "Each valve joins its pump line to the piston side of the boom cylinders.",
+"w": "raise lift hoist boom cylinder extend Valve 160 Valve 161 Valve 162 Valve 163 Boom cylinder Boom cylinder Boom float valve 165 Works up to 300 bar Main relief 330 bar Port relief 350 bar",
+"u": "howitworks/index.html#boom-up/5"
+},
+{
+"t": "Boom up: Oil leaves the rod side",
+"s": "As the rods come out they push the oil in front of the piston back out of the rod side.",
+"w": "raise lift hoist boom cylinder extend Valve 161 Valve 163 Rod side Rod side Boom float valve 165 Return about 12 bar",
+"u": "howitworks/index.html#boom-up/6"
+},
+{
+"t": "Boom up: Back to the tank",
+"s": "The rod side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "raise lift hoist boom cylinder extend 12 bar valve 64/3 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#boom-up/7"
+},
+{
+"t": "How it works: Boom down",
+"s": "Float by gravity, or power down with the button",
+"w": "lower float gravity power down boom button oil path circuit flow hydraulic",
+"u": "howitworks/index.html#boom-down/1"
+},
+{
+"t": "Boom down: The control sends a pilot signal",
+"s": "You push the right joystick forward without the power down button.",
+"w": "lower float gravity power down boom button -2Y4 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#boom-down/1"
+},
+{
+"t": "Boom down: The float valve shifts",
+"s": "The pilot signal goes to boom float valve 165, not to the main spools.",
+"w": "lower float gravity power down boom button Boom float valve 165 35 bar shifts it",
+"u": "howitworks/index.html#boom-down/2"
+},
+{
+"t": "Boom down: Piston side joins rod side",
+"s": "The float valve joins the piston side to the rod side.",
+"w": "lower float gravity power down boom button Boom float valve 165 Piston side Rod side Piston side Rod side No pump oil used",
+"u": "howitworks/index.html#boom-down/3"
+},
+{
+"t": "Boom down: Back to the tank",
+"s": "The extra piston side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "lower float gravity power down boom button 12 bar valve 64/3 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#boom-down/4"
+},
+{
+"t": "Boom down: The control sends a pilot signal",
+"s": "For power down you hold the right button on the joystick and push it forward.",
+"w": "lower float gravity power down boom button -2Y3 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#boom-down/5"
+},
+{
+"t": "Boom down: Pilot oil moves the spools",
+"s": "The -2Y3 signal goes to the other end of the boom spools, in valves 161 and 163 only.",
+"w": "lower float gravity power down boom button Valve 161 Valve 163 0-35 bar on the spool end",
+"u": "howitworks/index.html#boom-down/6"
+},
+{
+"t": "Boom down: Pump oil pushes the boom down",
+"s": "Valves 161 and 163 now send pump oil to the rod side, so the machine can push down with the boom, for example to lift itself on the bucket.",
+"w": "lower float gravity power down boom button Valve 161 Valve 163 Rod side Rod side Works up to 300 bar Port relief 350 bar",
+"u": "howitworks/index.html#boom-down/7"
+},
+{
+"t": "Boom down: Oil leaves the piston side",
+"s": "The piston side oil goes back through the same two valves to the tank.",
+"w": "lower float gravity power down boom button Valve 161 Valve 163 Piston side Piston side Boom float valve 165 Return about 12 bar",
+"u": "howitworks/index.html#boom-down/8"
+},
+{
+"t": "How it works: Stick out (crowd)",
+"s": "All four valves feed the stick cylinders",
+"w": "crowd extend stick arm oil path circuit flow hydraulic",
+"u": "howitworks/index.html#stick-out/1"
+},
+{
+"t": "Stick out (crowd): The control sends a pilot signal",
+"s": "You move the joystick for stick out.",
+"w": "crowd extend stick arm -2Y8 -2Y29 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#stick-out/1"
+},
+{
+"t": "Stick out (crowd): Pilot oil moves the spools",
+"s": "-2Y8 works the stick spools in valves 160 and 163.",
+"w": "crowd extend stick arm Valve 160 Valve 161 Valve 162 Valve 163 0-35 bar on the spool end",
+"u": "howitworks/index.html#stick-out/2"
+},
+{
+"t": "Stick out (crowd): The main pumps make the flow",
+"s": "All eight main pumps draw oil from the tank and push it through their own high pressure filters.",
+"w": "crowd extend stick arm P1 P2 P3 P4 P5 P6 P7 P8 HP filters 30/1-30/8 Cut-off 300 bar Test points M1-M8 P1-P4 LH engine P5-P8 RH engine",
+"u": "howitworks/index.html#stick-out/3"
+},
+{
+"t": "Stick out (crowd): Straight through the travel valves",
+"s": "Four of the pumps go to the travel valves on the rotary joint first: P1 and P8 to the right one, P2 and P7 to the left one.",
+"w": "crowd extend stick arm Right travel valve 92/2 Left travel valve 92/1 From P1 + P8 From P2 + P7 To valve 160 To valve 163 P1 + P8: right P2 + P7: left",
+"u": "howitworks/index.html#stick-out/4"
+},
+{
+"t": "Stick out (crowd): Into the stick cylinders",
+"s": "All four valves send pump oil through the stick float valve, which is open pipe in this position, to the piston side of the stick cylinders.",
+"w": "crowd extend stick arm Valve 160 Valve 161 Valve 162 Valve 163 Stick cylinder Stick cylinder Stick float valve 164 Works up to 300 bar Main relief 330 bar Port relief 350 bar",
+"u": "howitworks/index.html#stick-out/5"
+},
+{
+"t": "Stick out (crowd): Oil leaves the rod side",
+"s": "The rod side oil returns through valves 160 and 161.",
+"w": "crowd extend stick arm Valve 160 Valve 161 Rod side Rod side Stick float valve 164 Return about 12 bar",
+"u": "howitworks/index.html#stick-out/6"
+},
+{
+"t": "Stick out (crowd): Back to the tank",
+"s": "The rod side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "crowd extend stick arm 12 bar valve 64/4 12 bar valve 64/3 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#stick-out/7"
+},
+{
+"t": "How it works: Stick in",
+"s": "Float by gravity, or power in with the button",
+"w": "retract float stick arm power oil path circuit flow hydraulic",
+"u": "howitworks/index.html#stick-in/1"
+},
+{
+"t": "Stick in: The control sends a pilot signal",
+"s": "You move the joystick for stick in without the power button.",
+"w": "retract float stick arm power -2Y7 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#stick-in/1"
+},
+{
+"t": "Stick in: The float valve shifts",
+"s": "The signal goes to stick float valve 164.",
+"w": "retract float stick arm power Stick float valve 164 35 bar shifts it",
+"u": "howitworks/index.html#stick-in/2"
+},
+{
+"t": "Stick in: Piston side joins rod side",
+"s": "The weight of the stick and bucket pushes oil out of the piston side.",
+"w": "retract float stick arm power Stick float valve 164 Piston side Rod side Piston side Rod side No pump oil used",
+"u": "howitworks/index.html#stick-in/3"
+},
+{
+"t": "Stick in: Back to the tank",
+"s": "The extra piston side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "retract float stick arm power 12 bar valve 64/2 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#stick-in/4"
+},
+{
+"t": "Stick in: The control sends a pilot signal",
+"s": "For power in you hold the button and move the joystick for stick in.",
+"w": "retract float stick arm power -2Y6 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#stick-in/5"
+},
+{
+"t": "Stick in: Pilot oil moves the spools",
+"s": "The -2Y6 signal goes to the other end of the stick spools in valves 160 and 161.",
+"w": "retract float stick arm power Valve 160 Valve 161 0-35 bar on the spool end",
+"u": "howitworks/index.html#stick-in/6"
+},
+{
+"t": "Stick in: Pump oil pulls the stick in",
+"s": "Valves 160 and 161 send pump oil to the rod side of the stick cylinders.",
+"w": "retract float stick arm power Valve 160 Valve 161 Rod side Rod side Works up to 300 bar Port relief 350 bar",
+"u": "howitworks/index.html#stick-in/7"
+},
+{
+"t": "Stick in: Oil leaves the piston side",
+"s": "The piston side oil goes back through the same two valves to the tank.",
+"w": "retract float stick arm power Valve 160 Valve 161 Piston side Piston side Return about 12 bar",
+"u": "howitworks/index.html#stick-in/8"
+},
+{
+"t": "How it works: Bucket fill",
+"s": "All four valves feed the bucket cylinders",
+"w": "curl crowd roll back bucket extend oil path circuit flow hydraulic",
+"u": "howitworks/index.html#bucket-fill/1"
+},
+{
+"t": "Bucket fill: The control sends a pilot signal",
+"s": "You move the joystick for bucket fill.",
+"w": "curl crowd roll back bucket extend -2Y1 -2Y28 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#bucket-fill/1"
+},
+{
+"t": "Bucket fill: Pilot oil moves the spools",
+"s": "-2Y1 works the bucket spools in valves 160 and 163.",
+"w": "curl crowd roll back bucket extend Valve 160 Valve 161 Valve 162 Valve 163 0-35 bar on the spool end",
+"u": "howitworks/index.html#bucket-fill/2"
+},
+{
+"t": "Bucket fill: The main pumps make the flow",
+"s": "All eight main pumps draw oil from the tank and push it through their own high pressure filters.",
+"w": "curl crowd roll back bucket extend P1 P2 P3 P4 P5 P6 P7 P8 HP filters 30/1-30/8 Cut-off 300 bar Test points M1-M8 P1-P4 LH engine P5-P8 RH engine",
+"u": "howitworks/index.html#bucket-fill/3"
+},
+{
+"t": "Bucket fill: Straight through the travel valves",
+"s": "Four of the pumps go to the travel valves on the rotary joint first: P1 and P8 to the right one, P2 and P7 to the left one.",
+"w": "curl crowd roll back bucket extend Right travel valve 92/2 Left travel valve 92/1 From P1 + P8 From P2 + P7 To valve 160 To valve 163 P1 + P8: right P2 + P7: left",
+"u": "howitworks/index.html#bucket-fill/4"
+},
+{
+"t": "Bucket fill: Into the bucket cylinders",
+"s": "All four valves send pump oil to the piston side of the bucket cylinders.",
+"w": "curl crowd roll back bucket extend Valve 160 Valve 161 Valve 162 Valve 163 Bucket cylinder Bucket cylinder Works up to 300 bar Main relief 330 bar Port relief 350 bar",
+"u": "howitworks/index.html#bucket-fill/5"
+},
+{
+"t": "Bucket fill: Oil leaves the rod side",
+"s": "The rod side oil returns through valves 161, 162 and 163.",
+"w": "curl crowd roll back bucket extend Valve 161 Valve 162 Valve 163 Rod side Rod side Return about 12 bar",
+"u": "howitworks/index.html#bucket-fill/6"
+},
+{
+"t": "Bucket fill: Back to the tank",
+"s": "The rod side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "curl crowd roll back bucket extend 12 bar valve 64/3 12 bar valve 64/2 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#bucket-fill/7"
+},
+{
+"t": "How it works: Bucket dump",
+"s": "Three valves pull the bucket cylinders in",
+"w": "tip retract bucket oil path circuit flow hydraulic",
+"u": "howitworks/index.html#bucket-dump/1"
+},
+{
+"t": "Bucket dump: The control sends a pilot signal",
+"s": "You move the joystick for bucket dump.",
+"w": "tip retract bucket -2Y2 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#bucket-dump/1"
+},
+{
+"t": "Bucket dump: Pilot oil moves the spools",
+"s": "The signal from -2Y2 goes to the bucket spools in valves 161, 162 and 163.",
+"w": "tip retract bucket Valve 161 Valve 162 Valve 163 0-35 bar on the spool end",
+"u": "howitworks/index.html#bucket-dump/2"
+},
+{
+"t": "Bucket dump: The main pumps make the flow",
+"s": "All eight main pumps draw oil from the tank and push it through their own high pressure filters.",
+"w": "tip retract bucket P1 P2 P3 P4 P5 P6 P7 P8 HP filters 30/1-30/8 Cut-off 300 bar Test points M1-M8 P1-P4 LH engine P5-P8 RH engine",
+"u": "howitworks/index.html#bucket-dump/3"
+},
+{
+"t": "Bucket dump: Straight through the travel valves",
+"s": "Four of the pumps go to the travel valves on the rotary joint first: P1 and P8 to the right one, P2 and P7 to the left one.",
+"w": "tip retract bucket Right travel valve 92/2 Left travel valve 92/1 From P1 + P8 From P2 + P7 To valve 160 To valve 163 P1 + P8: right P2 + P7: left",
+"u": "howitworks/index.html#bucket-dump/4"
+},
+{
+"t": "Bucket dump: Into the rod side",
+"s": "Valves 161, 162 and 163 send pump oil to the rod side of the bucket cylinders.",
+"w": "tip retract bucket Valve 161 Valve 162 Valve 163 Rod side Rod side Works up to 300 bar Port relief 350 bar",
+"u": "howitworks/index.html#bucket-dump/5"
+},
+{
+"t": "Bucket dump: Oil leaves the piston side",
+"s": "The piston side oil goes back through the same three valves to the tank.",
+"w": "tip retract bucket Valve 161 Valve 162 Valve 163 Piston side Piston side Return about 12 bar",
+"u": "howitworks/index.html#bucket-dump/6"
+},
+{
+"t": "Bucket dump: Back to the tank",
+"s": "The piston side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "tip retract bucket 12 bar valve 64/3 12 bar valve 64/2 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#bucket-dump/7"
+},
+{
+"t": "How it works: Clam close",
+"s": "Pumps P4 and P5 only",
+"w": "bucket clam shut jaw oil path circuit flow hydraulic",
+"u": "howitworks/index.html#clam-close/1"
+},
+{
+"t": "Clam close: The control sends a pilot signal",
+"s": "You select clam close in the cab.",
+"w": "bucket clam shut jaw -2Y10 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#clam-close/1"
+},
+{
+"t": "Clam close: Pilot oil moves the spools",
+"s": "The signal from -2Y10 goes to one end of the single spool in clam valve 166.",
+"w": "bucket clam shut jaw Clam valve 166 0-35 bar on the spool end",
+"u": "howitworks/index.html#clam-close/2"
+},
+{
+"t": "Clam close: Two main pumps make the flow",
+"s": "Pumps P4 and P5 draw oil from the tank and push it through their high pressure filters.",
+"w": "bucket clam shut jaw P4 P5 HP filters Cut-off 300 bar Test points M4, M5",
+"u": "howitworks/index.html#clam-close/3"
+},
+{
+"t": "Clam close: The clam closes",
+"s": "Only pumps P4 and P5 feed the clam.",
+"w": "bucket clam shut jaw Clam valve 166 Piston side Piston side Works up to 300 bar Main relief 330 bar Port relief 350 bar",
+"u": "howitworks/index.html#clam-close/4"
+},
+{
+"t": "Clam close: Oil goes back to the tank",
+"s": "The rod side oil comes back through valve 166 to the tank line.",
+"w": "bucket clam shut jaw Clam valve 166 Backwall relief 187 Rod side Rod side Backwall relief 330 bar",
+"u": "howitworks/index.html#clam-close/5"
+},
+{
+"t": "Clam close: Back to the tank",
+"s": "The rod side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "bucket clam shut jaw 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#clam-close/6"
+},
+{
+"t": "How it works: Clam open",
+"s": "Pumps P4 and P5 only",
+"w": "bucket clam dump jaw oil path circuit flow hydraulic",
+"u": "howitworks/index.html#clam-open/1"
+},
+{
+"t": "Clam open: The control sends a pilot signal",
+"s": "You select clam open in the cab.",
+"w": "bucket clam dump jaw -2Y9 Servo valve -2Y18 Pilot filter 36 Pilot supply 35 bar 0-650 mA = 0-35 bar Test point MPA",
+"u": "howitworks/index.html#clam-open/1"
+},
+{
+"t": "Clam open: Pilot oil moves the spools",
+"s": "The signal from -2Y9 goes to one end of the single spool in clam valve 166.",
+"w": "bucket clam dump jaw Clam valve 166 0-35 bar on the spool end",
+"u": "howitworks/index.html#clam-open/2"
+},
+{
+"t": "Clam open: Two main pumps make the flow",
+"s": "Pumps P4 and P5 draw oil from the tank and push it through their high pressure filters.",
+"w": "bucket clam dump jaw P4 P5 HP filters Cut-off 300 bar Test points M4, M5",
+"u": "howitworks/index.html#clam-open/3"
+},
+{
+"t": "Clam open: The clam opens",
+"s": "Only pumps P4 and P5 feed the clam.",
+"w": "bucket clam dump jaw Clam valve 166 Rod side Rod side Works up to 300 bar Main relief 330 bar Port relief 350 bar",
+"u": "howitworks/index.html#clam-open/4"
+},
+{
+"t": "Clam open: Oil goes back to the tank",
+"s": "The piston side oil comes back through valve 166 to the tank line.",
+"w": "bucket clam dump jaw Clam valve 166 Backwall relief 187 Piston side Piston side Backwall relief 330 bar",
+"u": "howitworks/index.html#clam-open/5"
+},
+{
+"t": "Clam open: Back to the tank",
+"s": "The piston side oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "bucket clam dump jaw 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#clam-open/6"
+},
+{
+"t": "How it works: Travel forward",
+"s": "Both tracks, through the rotary joint",
+"w": "tram walk track final drive drive pedals retarder oil path circuit flow hydraulic",
+"u": "howitworks/index.html#travel/1"
+},
+{
+"t": "Travel forward: The pedals send a pilot signal",
+"s": "Pressing both pedals forward energises -2Y12 for the right track and -2Y14 for the left.",
+"w": "tram walk track final drive drive pedals retarder -2Y12 -2Y14 Right travel valve 92/2 Left travel valve 92/1 0-650 mA = 0-35 bar",
+"u": "howitworks/index.html#travel/1"
+},
+{
+"t": "Travel forward: The travel brakes let go",
+"s": "The controller switches on -2Y17, which sends oil to the brake on each travel drive.",
+"w": "tram walk track final drive drive pedals retarder -2Y17 Brake Brake Brake Brake Release 35 bar 60 bar in 2nd speed",
+"u": "howitworks/index.html#travel/2"
+},
+{
+"t": "Travel forward: Four pumps feed the travel valves",
+"s": "Travel uses P1 and P8 for the right track, P2 and P7 for the left.",
+"w": "tram walk track final drive drive pedals retarder P1 P2 P7 P8 HP filters Cut-off 360 bar Test points M1, M2, M7, M8",
+"u": "howitworks/index.html#travel/3"
+},
+{
+"t": "Travel forward: Down to the travel motors",
+"s": "The travel spools send the oil down through the rotary joint, through the retarder valves in the undercarriage, to two motors on each final drive.",
+"w": "tram walk track final drive drive pedals retarder Right travel valve 92/2 Left travel valve 92/1 Retarder valve Retarder valve Right travel motors Left travel motors Works up to 360 bar Reliefs 380 bar",
+"u": "howitworks/index.html#travel/4"
+},
+{
+"t": "Travel forward: Return oil and the retarder",
+"s": "The oil comes back from the motors through the retarder valves.",
+"w": "tram walk track final drive drive pedals retarder Right travel valve 92/2 Left travel valve 92/1 Retarder valve Retarder valve Right travel motors Left travel motors Retarder opens about 50 bar",
+"u": "howitworks/index.html#travel/5"
+},
+{
+"t": "Travel forward: Back to the tank",
+"s": "The travel oil comes back through the 12 bar valves, then the return filters, then into the tank.",
+"w": "tram walk track final drive drive pedals retarder 12 bar valve 64/4 12 bar valve 64/1 Return filters Tank Back pressure 12 bar Filter bypass 1.5 bar",
+"u": "howitworks/index.html#travel/6"
+},
+{
+"t": "How it works: Swing",
+"s": "Six pumps, six motors, closed loop",
+"w": "slew rotate upper swing brake balance valve closed loop oil path circuit flow hydraulic",
+"u": "howitworks/index.html#swing/1"
+},
+{
+"t": "Swing: The brakes let go and the lever sends a signal",
+"s": "Solenoid -2Y23 sends oil to release the six swing brakes, which are held on by springs.",
+"w": "slew rotate upper swing brake balance valve closed loop -2Y23 -2Y16 Relief valve 109 Brakes Brakes Brake about 60 bar Swing signal 0-22 bar",
+"u": "howitworks/index.html#swing/1"
+},
+{
+"t": "Swing: The balance valve turns up the pumps",
+"s": "The 22 bar signal reaches one side of the three swing balance valves.",
+"w": "slew rotate upper swing brake balance valve closed loop Balance valve 105/3 -2Y30 SP1 22 x 16 = 352 bar Test points MX5, MX6",
+"u": "howitworks/index.html#swing/2"
+},
+{
+"t": "Swing: The swing pumps push oil out",
+"s": "Swing is a closed loop.",
+"w": "slew rotate upper swing brake balance valve closed loop SP1 SP2 SP3 SP4 SP5 SP6 Up to about 352 bar Shock reliefs 400 bar",
+"u": "howitworks/index.html#swing/3"
+},
+{
+"t": "Swing: Through the blocking valves to the motors",
+"s": "The oil passes a blocking valve and turns the swing motor.",
+"w": "slew rotate upper swing brake balance valve closed loop Motor 1 Motor 2 Motor 3 Motor 4 Motor 5 Motor 6 Blocking valve Blocking valve Up to about 352 bar",
+"u": "howitworks/index.html#swing/4"
+},
+{
+"t": "Swing: Oil leaves the motors",
+"s": "The low pressure side leaves each motor through a second blocking valve and heads back.",
+"w": "slew rotate upper swing brake balance valve closed loop Motor 1 Motor 2 Motor 3 Motor 4 Motor 5 Motor 6 Low side about 35 bar",
+"u": "howitworks/index.html#swing/5"
+},
+{
+"t": "Swing: Straight back to the pumps",
+"s": "The return goes into the other port of the same pump, not to the tank.",
+"w": "slew rotate upper swing brake balance valve closed loop SP1 SP2 SP3 SP4 SP5 SP6 Charge 35 bar",
+"u": "howitworks/index.html#swing/6"
+},
+{
+"t": "How it works: Track tension",
+"s": "60 bar to start, 90 bar once the attachment works",
+"w": "track slack loose tension idler accumulator oil path circuit flow hydraulic",
+"u": "howitworks/index.html#track-tension/1"
+},
+{
+"t": "Track tension: 60 bar on start-up",
+"s": "As soon as an engine runs, the 60 bar auxiliary supply reaches the track tension valve block 28 and goes through -2Y20 to the tracks.",
+"w": "track slack loose tension idler accumulator Auxiliary pump 7/2 -2Y20 Valve block 28 60 bar at M28",
+"u": "howitworks/index.html#track-tension/1"
+},
+{
+"t": "Track tension: 90 bar once the attachment works",
+"s": "When the attachment is used, pressure from pumps P3 and P6 goes through a reducing valve in block 28 that brings it down to 90 bar for the tracks.",
+"w": "track slack loose tension idler accumulator P3 P6 Reducing valve -2Y20 90 bar at M28",
+"u": "howitworks/index.html#track-tension/2"
+},
+{
+"t": "Track tension: Down to the tension cylinders",
+"s": "The oil goes through the rotary joint, past a check valve for each side, to two cylinders on each track.",
+"w": "track slack loose tension idler accumulator Right tension cylinders Left tension cylinders Check valve Check valve Relief 134/1 Relief 134/2 Accumulators 131 Isolation valve 132/1 Accumulators 72 bar Relief 400 or 360 bar",
+"u": "howitworks/index.html#track-tension/3"
+},
+{
+"t": "How it works: Main pump control (PMS)",
+"s": "How the pumps go from idle to full flow",
+"w": "pms load limit regulator x1 x2 stroke cut-off destroke oil path circuit flow hydraulic",
+"u": "howitworks/index.html#pump-control/1"
+},
+{
+"t": "Main pump control (PMS): 35 bar pushes the pumps to minimum",
+"s": "As soon as the engine starts, 35 bar pilot oil goes to port X2 on each main pump.",
+"w": "pms load limit regulator x1 x2 stroke cut-off destroke Pilot pump P4, port X2 X2 35 bar",
+"u": "howitworks/index.html#pump-control/1"
+},
+{
+"t": "Main pump control (PMS): 60 bar feeds the control valve",
+"s": "The auxiliary pump sends 60 bar to pump control valve 23/3 on the LH engine.",
+"w": "pms load limit regulator x1 x2 stroke cut-off destroke Auxiliary pump 7/1 Filter 43/1 Valve 23/3, -3Y1 Auxiliary 60 bar Test point M42/1",
+"u": "howitworks/index.html#pump-control/2"
+},
+{
+"t": "Main pump control (PMS): PMS current sets the flow",
+"s": "When you move a lever, the pump management system raises the current to -3Y1.",
+"w": "pms load limit regulator x1 x2 stroke cut-off destroke Valve 23/3, -3Y1 P4, port X1 150 mA = about 5 bar 850 mA = about 43 bar Test point M23/3",
+"u": "howitworks/index.html#pump-control/3"
+},
+{
+"t": "Main pump control (PMS): The cut-off stops it at 300 bar",
+"s": "Each pump has cut-off valve 20 watching its own outlet.",
+"w": "pms load limit regulator x1 x2 stroke cut-off destroke P4 Cut-off 20/4 Shut-off tap 21/4 HP filter Cut-off 300 bar Travel 360 bar Test point M4",
+"u": "howitworks/index.html#pump-control/4"
+},
+{
+"t": "How it works: Pilot (servo) pressure",
+"s": "The 35 bar supply every function needs",
+"w": "servo pilot no functions seat switch mpa oil path circuit flow hydraulic",
+"u": "howitworks/index.html#pilot/1"
+},
+{
+"t": "Pilot (servo) pressure: Two small pumps make 35 bar",
+"s": "One pilot pump on each engine feeds the same system, so either engine alone can supply it.",
+"w": "servo pilot no functions seat switch mpa LH pilot pump RH pilot pump Filter 34/1 Filter 34/2 35 bar at MPA About 40 bar at M6/1, M6/2",
+"u": "howitworks/index.html#pilot/1"
+},
+{
+"t": "Pilot (servo) pressure: Through the filter to the servo valve",
+"s": "The oil passes pilot filter 36 and check valve 37 to servo valve -2Y18.",
+"w": "servo pilot no functions seat switch mpa Pilot filter 36 Check valve 37 Servo valve -2Y18 Sensor -2B7 35 bar Test point MPA",
+"u": "howitworks/index.html#pilot/2"
+},
+{
+"t": "Pilot (servo) pressure: To the solenoids",
+"s": "From there the oil feeds the row of proportional valves in pilot manifold 25.",
+"w": "servo pilot no functions seat switch mpa -2Y9 -2Y5 -2Y12 -2Y10 -2Y2 -2Y29 Pilot manifold 25 0-650 mA = 0-35 bar",
+"u": "howitworks/index.html#pilot/3"
+},
+{
+"t": "How it works: Hydraulic oil cooling",
+"s": "Circulation pumps, coolers and fans",
+"w": "overheating hot oil fan cooler temperature oil path circuit flow hydraulic",
+"u": "howitworks/index.html#cooling/1"
+},
+{
+"t": "Hydraulic oil cooling: Circulation pumps push oil to the coolers",
+"s": "Four gear pumps, two on each engine, draw warm oil from the tank and push it through the oil coolers.",
+"w": "overheating hot oil fan cooler temperature Pump 12/4 Pump 12/3 Pump 12/2 Pump 12/1 Cooler 1 Cooler 2 About 6 bar",
+"u": "howitworks/index.html#cooling/1"
+},
+{
+"t": "Hydraulic oil cooling: Fan pumps turn the fans",
+"s": "Four fan pumps drive the four cooler fan motors.",
+"w": "overheating hot oil fan cooler temperature Fan pump 33 Fan pump 34 Fan pump 32 Fan pump 31 Fan motor 84/1 Fan motor 84/2 Fan motor 84/3 Fan motor 84/4 About 200 bar at full fan (coil C unplugged) Cut-off 280 bar",
+"u": "howitworks/index.html#cooling/2"
+},
+{
+"t": "Hydraulic oil cooling: Cooled oil goes back to the tank",
+"s": "The oil from the fan motors joins the oil in the coolers.",
+"w": "overheating hot oil fan cooler temperature Cooler 1 Cooler 2 Return filters Tank PMS cuts pump load above 80 °C",
+"u": "howitworks/index.html#cooling/3"
+}
+]

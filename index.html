@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="81342b96ec">
+<meta name="app-version" content="6efd286b2b">
 
 <meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Parts can be collected into a job list and copied for a job card. Works like a parts counter lookup on a phone.">
 <link rel="stylesheet" href="fonts.css">
@@ -116,7 +116,7 @@ body.hasj{padding-bottom:76px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html" aria-current="page">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a></nav>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="search.html">Search</a><a href="faults.html">Faults</a><a href="index.html" aria-current="page">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="howitworks/index.html">How it works</a><a href="joblog.html">Job log</a></nav>
 <h1>6090 parts finder</h1>
 <p class="sub">EX006 · Cat 6090 FS. Search part numbers, hose codes, device tags or words across every document loaded so far.</p>
 <form class="sbox" id="sf"><input id="q" type="search" autocomplete="off" placeholder="e.g. 534-6708, MP3, -3S1, filter air" aria-label="Search parts"></form>
@@ -192,7 +192,7 @@ body.hasj{padding-bottom:76px}
 <h2 id="jph">Job list</h2>
 <p class="meta">Change quantities here, then Copy and paste into the job card.</p>
 <ul class="jl" id="jl"></ul>
-<div class="jrow"><button type="button" class="main" id="jcopy">Copy list</button><button type="button" id="jshare" hidden>Share…</button><button type="button" id="jclear">Clear list</button><button type="button" id="jundo" hidden>Undo clear</button></div>
+<div class="jrow"><button type="button" class="main" id="jcopy">Copy list</button><button type="button" id="jshare" hidden>Share…</button><button type="button" id="jlog" hidden>Save to job log</button><button type="button" id="jclear">Clear list</button><button type="button" id="jundo" hidden>Undo clear</button></div>
 <label class="meta" for="jtxt">What gets copied:</label>
 <textarea id="jtxt" readonly></textarea>
 </div></section>
@@ -217,7 +217,7 @@ function load(){
   $('#sys').innerHTML+=sys.map(s=>`<option>${esc(s)}</option>`).join('');
   chips();hosesInit();sourcesInit();run();
  }).catch(()=>{$('#count').textContent='Could not load the parts data. Reload the page.'});
- fetch('ref.json').then(r=>r.json()).then(d=>{ref=d;schemInit();fuseInit()});
+ fetch('ref.json').then(r=>r.json()).then(d=>{ref=d;schemInit();fuseInit();landAt()});
  fetch('pics/cat_pics.json').then(r=>r.ok?r.json():null).then(d=>{if(d){PICS=d;draw()}}).catch(()=>{});
 }
 function chips(){
@@ -229,8 +229,9 @@ $('#srcf').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
  chips();run()});
 $('#sys').addEventListener('change',e=>{st.sys=e.target.value;run()});
 $('#onlyck').addEventListener('change',e=>{st.ck=e.target.checked;run()});
-let tmr;$('#q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,120)});
+let tmr;$('#q').addEventListener('input',()=>{pin=-1;clearTimeout(tmr);tmr=setTimeout(run,120)});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();run();if(location.hash!=='#search'&&location.hash)location.hash='search'});
+let pin=-1; // row to show first when a link points at one entry
 function run(){
  const raw=$('#q').value.trim();try{localStorage.setItem('q6090',raw)}catch(e){}
  const toks=raw.toLowerCase().split(/\s+/).filter(Boolean);
@@ -240,7 +241,7 @@ function run(){
   if(toks.length&&!toks.every(t=>hay[i].includes(t)||hay[i].includes(norm(t))))continue;
   let sc=0;if(toks.length){const p=norm(r.part+' '+r.ref);toks.forEach(t=>{if(p.includes(norm(t)))sc+=10});if(norm(r.part)===norm(raw)||norm(r.ref)===norm(raw))sc+=50}
   hits.push([sc,i]);}
- hits.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);shown=60;draw();
+ hits.sort((a,b)=>(b[1]===pin)-(a[1]===pin)||b[0]-a[0]||a[1]-b[1]);shown=60;draw();
 }
 function pics(r){
  if(r.src==='CAT')return PICS&&PICS[r.page+':'+r.ref]?PICS[r.page+':'+r.ref].map(p=>`pics/cat/${p}.png`):[];
@@ -267,6 +268,7 @@ function card(r,i){const pl=pics(r);
 function draw(){
  const q=$('#q').value.trim();
  $('#count').textContent=q?`${hits.length.toLocaleString()} matches for "${q}"`:`${hits.length.toLocaleString()} entries. Type to search. Tap a part number to copy it, or + Job list to build a list for the job card.`;
+ if(APP&&q)$('#count').insertAdjacentHTML('beforeend',` <a href="search.html#q=${encodeURIComponent(q)}" style="color:inherit;font-weight:600">Search the whole app</a>`);
  $('#res').innerHTML=hits.length?hits.slice(0,shown).map(h=>card(R[h[1]],h[1])).join(''):'<li class="empty">Nothing found. Try fewer words, or the number without dashes.</li>';
  $('#more').hidden=hits.length<=shown;$('#more').textContent=`Show more (${(hits.length-shown).toLocaleString()} left)`;
 }
@@ -288,6 +290,7 @@ $('#jl').addEventListener('click',e=>{const m=e.target.closest('[data-jm]'),p=e.
  if(p){J[p.dataset.jp].qty++}else if(m){const k=m.dataset.jm;if(--J[k].qty<1)delete J[k]}else return;undo=null;jsave();jdraw()});
 $('#jcopy').onclick=()=>{const t=jtext();if(!t)return;navigator.clipboard?.writeText(t).then(()=>toast('Job list copied. Paste it into the job card.'),()=>{$('#jtxt').select();toast('Select the text below and copy it')})};
 if(navigator.share)$('#jshare').hidden=false;
+if(APP){$('#jlog').hidden=false;$('#jlog').onclick=()=>{location.href='joblog.html#new&parts=1'}}
 $('#jshare').onclick=()=>{const t=jtext();if(t)navigator.share({title:'Parts for job card',text:t}).catch(()=>{})};
 $('#jclear').onclick=()=>{if(!Object.keys(J).length)return;undo=J;J={};jsave();jdraw();toast('List cleared')};
 $('#jundo').onclick=()=>{if(undo){J=undo;undo=null;jsave();jdraw()}};
@@ -354,12 +357,19 @@ function sourcesInit(){
  $('#stab tbody').innerHTML=Object.entries(SRC).map(([k,s])=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td class="n">${(c[k]||0).toLocaleString()}</td><td>${esc(s[2])}</td></tr>`).join('')+extra.map(e=>`<tr><td><b>${esc(e[0])}</b></td><td>${esc(e[1])}</td><td class="n">${esc(e[2])}</td><td>${esc(e[3])}</td></tr>`).join('');
 }
 const views=['search','hoses','schematics','fuses','torques','mcv','sources'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'search';
+function route(){const h=location.hash.slice(1).split('@')[0],v=views.includes(h)?h:'search';
  views.forEach(n=>$('#v-'+n).hidden=n!==v);
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+v))}
-window.addEventListener('hashchange',route);route();
+// Links from other pages: #q=<words>&i=<row> fills the search, #<tab>@<text> goes to the row or panel starting with the text
+const flash=e=>{e.scrollIntoView({block:'center'});e.style.outline='3px solid #c62828';e.style.outlineOffset='2px';setTimeout(()=>{e.style.outline=e.style.outlineOffset=''},4000)};
+const squash=s=>s.replace(/\s+/g,'').toLowerCase();
+function landQ(){const m=location.hash.match(/^#q=([^&]*)(?:&i=(\d+))?/);if(!m)return false;
+ $('#q').value=decodeURIComponent(m[1]);pin=m[2]?+m[2]:-1;st.src=new Set(Object.keys(SRC));st.sys=$('#sys').value='';st.ck=$('#onlyck').checked=false;return true}
+function landAt(){const m=location.hash.match(/^#(\w+)@(.+)$/);if(!m||!views.includes(m[1]))return;const t=squash(decodeURIComponent(m[2]));
+ const e=[...document.querySelectorAll(`#v-${m[1]} tbody tr,#v-${m[1]} .panel`)].find(x=>squash(x.textContent).startsWith(t));if(e)flash(e)}
+window.addEventListener('hashchange',()=>{route();if(landQ()&&R.length){chips();run();scrollTo(0,0)}landAt()});route();
 try{$('#q').value=localStorage.getItem('q6090')||''}catch(e){}
-load();
+landQ();load();landAt();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
