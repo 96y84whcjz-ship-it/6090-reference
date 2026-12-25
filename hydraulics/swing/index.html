@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="../../icon-180.png">
 <link rel="icon" href="../../icon-192.png">
-<meta name="app-version" content="81342b96ec">
+<meta name="app-version" content="6efd286b2b">
 
 <meta name="claude:search" content="Cat 6090 FS (RH 400) swing system guide for a mechanic: how the circuit works, pressure settings and test points, symptom-to-cause fault finding, fault codes with manual pages, check and set procedures, parts book groups, hoses and training slides. Yellow machine-plate header with tabs.">
 
@@ -101,7 +101,7 @@ button{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:9px;border:
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../../index.html">Parts</a><a href="../../wiring.html">Wiring</a><a href="../../hydraulics/hub/index.html" aria-current="page">Hydraulics</a></nav>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../../search.html">Search</a><a href="../../index.html">Parts</a><a href="../../wiring.html">Wiring</a><a href="../../hydraulics/hub/index.html" aria-current="page">Hydraulics</a><a href="../../joblog.html">Job log</a></nav>
 <nav class="crumb" id="crumb"></nav>
 <h1 id="h1">6090 Swing system</h1>
 <p class="sub" id="tag">Loading…</p>
@@ -182,12 +182,23 @@ function render(){
  m.push(`<p class="meta" style="margin-top:36px">Sources: ${esc(s.sources)}. Simplified field aid. Always confirm against the OEM manual and follow site isolation procedures.</p>`);
  $('#main').innerHTML=m.join('');
  bindFaults('sf');bindFaults('hf');bindParts();route();
- if(location.hash.startsWith('#e')){const d=$(location.hash);if(d){d.open=true;d.scrollIntoView()}}
+ land();
 }
-function route(){const h=location.hash.slice(1);const v=views.some(x=>x[0]===h)?h:views[0][0];
+// Links from other pages: #e<code> opens a fault code, #<tab>@<text>~<row> goes to the entry starting with the text (or a picture by file name)
+const flash=e=>{e.scrollIntoView({block:'center'});e.style.outline='3px solid #c62828';e.style.outlineOffset='2px';setTimeout(()=>{e.style.outline=e.style.outlineOffset=''},4000)};
+function land(){
+ if(/^#e\d+$/.test(location.hash)){const d=$(location.hash);if(!d)return false;const sec=d.closest('section');views.forEach(([k])=>{const e=$('#v-'+k);if(e)e.hidden=e!==sec});
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+sec.id.slice(2)));d.open=true;d.scrollIntoView();return true}
+ const m=location.hash.match(/^#(\w+)@([^~]+)(?:~(.+))?$/);if(!m||!views.some(v=>v[0]===m[1]))return false;route();
+ const t=decodeURIComponent(m[2]),sq=s=>s.replace(/\s+/g,'').toLowerCase(),box=$('#v-'+m[1]);
+ if(/^img\//.test(t)){const g=gal.findIndex(x=>x[0]===t);if(g>=0){box.querySelector(`[data-g="${g}"]`).scrollIntoView();show(g);$('#lb').classList.add('on')}return true}
+ let e=[...box.querySelectorAll('tr,.panel,.quick,.check,.chain div,.notes li,details.f')].find(x=>sq(x.textContent).startsWith(sq(t)));if(!e)return true;
+ if(e.tagName==='DETAILS'){e.open=true;const r=m[3]&&sq(decodeURIComponent(m[3])).replace(/-/g,'');e=(r&&[...e.querySelectorAll('tbody tr')].find(x=>[...x.cells].some(c=>sq(c.textContent).replace(/-/g,'')===r)))||e.querySelector('summary')}
+ flash(e);return true}
+function route(){const h=location.hash.slice(1).split('@')[0];const v=views.some(x=>x[0]===h)?h:views[0][0];
  views.forEach(([k])=>{const e=$('#v-'+k);if(e)e.hidden=k!==v});
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.getAttribute('href')==='#'+v))}
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#e')){const d=$(location.hash);if(d){const sec=d.closest('section');location.hash;views.forEach(([k])=>{const e=$('#v-'+k);if(e)e.hidden=e!==sec});d.open=true;d.scrollIntoView();return}}route();window.scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(land())return;route();window.scrollTo(0,0)});
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
 function show(i){gi=(i+gal.length)%gal.length;$('#lbi').src=gal[gi][0];$('#lbc').textContent=gal[gi][1];}
 document.addEventListener('click',e=>{

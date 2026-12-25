@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="../../icon-180.png">
 <link rel="icon" href="../../icon-192.png">
-<meta name="app-version" content="81342b96ec">
+<meta name="app-version" content="6efd286b2b">
 
 <meta name="claude:search" content="Interactive hydraulic schematic for the Cat 6090 FS shovel (M0158759, volumes 1 to 3). Pinch to zoom, tap any hydraulic line to highlight its full path, see its circuit and where it ends, jump between volumes at off-sheet connectors and search components.">
 
@@ -56,7 +56,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../../index.html">Parts</a><a href="../../wiring.html">Wiring</a><a href="../../hydraulics/hub/index.html" aria-current="page">Hydraulics</a></nav>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../../search.html">Search</a><a href="../../index.html">Parts</a><a href="../../wiring.html">Wiring</a><a href="../../hydraulics/hub/index.html" aria-current="page">Hydraulics</a><a href="../../joblog.html">Job log</a></nav>
 <nav class="crumb"><a href="../hub/index.html">Hydraulics hub</a><a href="../pumps/index.html">Main pumps</a><a href="../swing/index.html">Swing</a><a href="../valves/index.html">Valve banks</a><a href="../travel/index.html">Travel</a></nav>
 <h1>Hydraulic schematic</h1>
 <div class="bar"><div class="sheets" id="sheets" role="group" aria-label="Volume"></div>
@@ -250,18 +250,24 @@ $('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase()
   const seen=new Set();m=m.filter(x=>{const k=x.i+'|'+x.s+'|'+(x.t?Math.round(x.t.x/50)+','+Math.round(x.t.y/50):'c');if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
   r.innerHTML=m.length?m.map((x,j)=>`<button type="button" data-j="${j}">${esc(x.s)}<small>${esc(DATA.sheets[x.i].name)}${x.loc?' · grid '+esc(x.loc.join(', ')):x.t?' · grid '+(()=>{const o=S;S=DATA.sheets[x.i];const c=cellOf(x.t.x,x.t.y);S=o;return c})():''}</small></button>`).join(''):'<button type="button" disabled>No match on these sheets</button>';
   r.style.display='block';
-  r.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;$('#hint').style.display='none';const x=m[+b.dataset.j];r.style.display='none';$('#q').blur();
+  r.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;r.style.display='none';$('#q').blur();goTo(m[+b.dataset.j])}});
+function goTo(x){$('#hint').style.display='none';
     if(si!==x.i)show(x.i);clearSel();
     let t=x.t;
     if(!t&&x.c){const want='('+x.c[2]+')';const c=S.texts.filter(u=>u.t.trim().startsWith(want));
       if(c.length){const cell=x.loc[0]?gridCell(S,x.loc[0][0],+x.loc[0].slice(2)):null;if(cell)c.sort((a,b)=>Math.hypot(a.x-(cell[0]+cell[2])/2,a.y-(cell[1]+cell[3])/2)-Math.hypot(b.x-(cell[0]+cell[2])/2,b.y-(cell[1]+cell[3])/2));t=c[0]}
       else if(x.loc[0]){const cell=gridCell(S,x.loc[0][0],+x.loc[0].slice(2));if(cell){zoomTo(cell,10);return}}}
     if(t){const cx=t.a?t.x:t.x+t.w/2,cy=t.a?t.y-t.w/2:t.y-t.s/2;flash={x:cx,y:cy};zoomTo([cx-110,cy-110,cx+110,cy+110])}}
-});
 
 // ---- start
-const h=+(location.hash.match(/^#v(\d)/)||[])[1];
-S=DATA.sheets[0];resize();show(h>=1&&h<=DATA.sheets.length?h-1:0);
+// #v2 opens volume 2, #v2-132 zooms to component (132), #v2-TA6 to that label or part number
+function land(){const m=location.hash.match(/^#v(\d)(?:-(.+))?$/),v=m?+m[1]-1:0;
+  if(!DATA.sheets[v]){show(0);return}
+  show(v);if(!m||!m[2])return;
+  const k=s=>s.replace(/\s+/g,'').toUpperCase(),w=k(decodeURIComponent(m[2]));
+  const x=/^\d+$/.test(w)?IDX.find(x=>x.i===v&&x.c&&String(x.c[2])===w)||IDX.find(x=>x.i===v&&x.t&&x.s.startsWith('('+w+')')):IDX.find(x=>x.i===v&&x.t&&k(x.s)===w);
+  if(x)goTo(x)}
+S=DATA.sheets[0];resize();land();addEventListener('hashchange',land);
 window.addEventListener('message',e=>{if(e.data&&e.data.type==='claude:export'){}});
 })();
 </script>

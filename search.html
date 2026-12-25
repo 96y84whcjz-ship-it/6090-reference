@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6090 search</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="app-version" content="6efd286b2b">
+
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#e4e0d6,#2c2a26);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#c62828,#ff7b72);--chip:light-dark(#f1ede2,#262420);--mk:light-dark(#ffe28a,#6b5200)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:var(--yi);padding:20px max(4vw,16px) 14px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font:800 clamp(30px,6vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0 0 10px}
+#q{width:100%;font:600 20px Barlow,sans-serif;padding:12px 14px;border:3px solid var(--yi);border-radius:10px;background:#fff;color:#16140f;min-height:52px}
+#q:focus{outline:3px solid #fff;outline-offset:2px}
+main{padding:12px max(4vw,16px) 48px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:9px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(4vw,16px));padding:0 max(4vw,16px) 4px}
+#jump button{flex:none;border-radius:999px;background:var(--chip)}
+#jump button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meta{color:var(--mut);font-size:15px;margin:8px 0}
+h2{font:800 23px/1.1 "Barlow Condensed",sans-serif;margin:20px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 small{font:600 14px Barlow,sans-serif;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:minmax(0,1fr) auto 10px;gap:2px 10px;padding:10px 12px;min-height:52px;color:inherit;text-decoration:none;align-items:center}
+li a:active{background:var(--chip)}
+li a::after{content:"›";font:800 22px "Barlow Condensed",sans-serif;color:var(--mut);grid-column:3;grid-row:1/3}
+.t{font-weight:600;overflow-wrap:anywhere}
+.t b{font:800 20px/1.1 "Barlow Condensed",sans-serif;margin-right:4px}
+.w{font-size:13px;color:var(--mut);text-align:right;max-width:9.5em}
+.s{grid-column:1/3;font-size:14px;color:var(--mut);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:var(--mk);color:inherit;border-radius:3px}
+.more{margin-top:8px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="search.html" aria-current="page">Search</a><a href="index.html">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="joblog.html">Job log</a></nav>
+<h1>Search everything</h1>
+<form id="sf"><input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Hose, part no., tag, code or words" aria-label="Search the whole app"></form>
+</div></header>
+<main><div class="wrap">
+<div id="jump" role="group" aria-label="Show results from" hidden></div>
+<p class="meta" id="count" role="status">Loading…</p>
+<div id="res"></div>
+</div></main>
+<script src="joblog.js" onerror="this.remove()"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Sections, in the order used when two match equally well
+const KINDS={J:'Past jobs',F:'Faults',H:'Hoses and pipes',P:'Cat parts manual',E:'Electrical catalogue',W:'Wiring devices',S:'Wiring sheets',G:'Hydraulics guides',M:'Hydraulic schematic',T:'Fuses, torques, MCV',C:'How it works'};
+const SAME=[['swing','slew','slewing'],['pilot','servo'],['travel','crawler'],['stick','arm'],['sensor','sender'],['generator','alternator']];
+const FEW=4;
+
+// Text is kept as " word word " twice: split at punctuation, and with it removed (534-6708 is "534 6708" and "5346708")
+const strip=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
+const hay=s=>{s=String(s).toLowerCase();return ' '+s.replace(/[^a-z0-9]+/g,' ')+' '+s.split(/[\s,;()]+/).map(strip).filter(Boolean).join(' ')+' '};
+// 3 whole word, 2 start of a word, 1 inside a word, 0 no match
+function level(h,t){
+ if(h.includes(' '+t+' '))return 3;
+ if(t.length<3&&/^\d+$/.test(t))return 0;
+ if(h.includes(' '+t))return 2;
+ return t.length>2&&h.includes(t)?1:0;
+}
+let X=[],SH=[],only='',open=new Set(),seq=0;
+
+function load(){
+ return Promise.all([fetch('parts.json').then(r=>r.json()),fetch('search-index.json').then(r=>r.json())]).then(([p,ix])=>{
+  const f=Object.fromEntries(p.fields.map((k,i)=>[k,i]));
+  p.rows.forEach((r,i)=>{
+   const src=r[f.src];if(src==='SCH')return; // the wiring devices already cover these
+   const hose=src==='HOSE',code=hose?r[f.ref]:r[f.part];
+   const nums=[hose&&r[f.cat]&&'Cat '+r[f.cat],r[f.hds]&&'HDS '+r[f.hds],r[f.sap]&&r[f.sap]!==r[f.part]&&'Mat '+r[f.sap]].filter(Boolean).join(' · ');
+   const e={k:hose?'H':src==='ELEC'?'E':'P',c:code||r[f.ref],t:hose?r[f.component]:r[f.desc],s:hose?nums:[r[f.component],nums].filter(Boolean).join(' · '),
+    w:src==='CAT'?'Ref '+r[f.ref]+', p.'+r[f.page]:'Page '+r[f.page],u:`index.html#q=${encodeURIComponent(code||r[f.ref])}&i=${i}`};
+   e.ht=hay(e.c+' '+e.t);e.hr=hay([r[f.part],r[f.cat],r[f.hds],r[f.sap],r[f.component],r[f.system],r[f.note].replace(/Description auto-read.*/,'')].join(' '));X.push(e);
+  });
+  for(const [k,t,s,w,wh,u] of ix.items){
+   const m=t.match(k==='F'?/^(\d{3,4}) (.*)$/:k==='W'?/^(-\S+) (.*)$/:k==='M'?/^(\(\d+\)) (.*)$/:k==='T'?/^(8[FK]\S+) (.*)$/:/^(?!)/);
+   X.push({k,c:m?m[1]:'',t:m?m[2]:t,s,x:w,w:wh,u,ht:hay(t),hr:hay(s+' '+w+' '+wh)});
+  }
+  SH=ix.sheets.map(([id,l,n,t,w])=>({k:'S',c:String(n),t:t||'Sheet '+n,w:l,id,n,ht:hay(t),hr:hay(w)}));
+ });
+}
+
+function find(q){
+ const raw=q.toLowerCase().split(/[\s,]+/).map(strip).filter(Boolean);
+ const joined=strip(q);
+ if(!raw.length)return {hits:[],part:false};
+ const alts=raw.map(t=>{const g=SAME.find(a=>a.includes(t));const one=t.length>3&&/[^s]s$/.test(t)?[t.slice(0,-1)]:[];return [t,...one,...(g||[]).filter(x=>x!==t)]});
+ const score=(e,need,mid)=>{
+  let sc=0,got=0;
+  if(e.c&&strip(e.c)===joined)sc+=200;
+  else if(raw.length>1&&joined.length>3&&/\d/.test(joined)&&(e.ht+e.hr).includes(' '+joined+' '))return 120;
+  for(const a of alts){
+   let b=0;
+   a.forEach((t,i)=>{const min=!mid&&/\d/.test(t)?2:1,lt=level(e.ht,t),lr=level(e.hr,t),v=Math.max(lt<min?0:lt*4,lr<min?0:lr);if(v>b)b=i?Math.max(1,v-1):v});
+   if(b){got++;sc+=b}
+  }
+  if(e.k==='S'&&/^table of contents/i.test(e.t))sc-=9;
+  return got>=need?sc+got*20:0;
+ };
+ const run=(need,mid)=>{const out=[];for(const L of [X,SH])for(const e of L){const s=score(e,need,mid);if(s)out.push([s,e])}return out};
+ // digits from the middle of a number only count when nothing starts with them
+ let hits=run(alts.length),part=false;
+ if(!hits.length)hits=run(alts.length,true);
+ // a part number typed with a space is still one number
+ if(raw.length>1&&/^\d{6,8}$/.test(joined)&&hits.some(h=>h[0]>=120))hits=hits.filter(h=>h[0]>=120);
+ // nothing has every word: show what has most of them
+ if(!hits.length&&alts.length>1){hits=run(Math.max(1,alts.length-1));part=true}
+ return {hits:hits.sort((a,b)=>b[0]-a[0]),part,raw};
+}
+
+// Links that depend on what was typed: highlight it on the wiring sheet, or on the row in a guide's parts table
+function link(e,raw,q){
+ if(e.k==='S'){const on=raw.filter(t=>level(e.hr,t)>1&&(/\d/.test(t)||raw.length===1));
+  const show=on.length===raw.length?q.trim().replace(/^-+|[()]/g,''):q.split(/\s+/).find(w=>on.includes(strip(w)))||'';
+  return `wiring.html#${e.id}-${e.n}${show?'-'+encodeURIComponent(show):''}`}
+ if(e.k==='G'&&/#parts@/.test(e.u)){const w=(e.x||'').split(' ').find(w=>/\d/.test(w)&&strip(w)===strip(q));if(w)return e.u+'~'+encodeURIComponent(w)}
+ return e.u;
+}
+function mark(s,raw){
+ // match typed text even when the entry has dashes or dots inside it
+ const re=raw.filter(t=>t.length>1).sort((a,b)=>b.length-a.length).map(t=>[...t].join('[-. ]?'));
+ if(!re.length)return esc(s);
+ const parts=String(s).split(new RegExp('('+re.join('|')+')','i'));
+ return parts.map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join('');
+}
+function row(e,raw,q){return `<li><a href="${esc(link(e,raw,q))}"><span class="t">${e.c?`<b>${mark(e.c,raw)}</b> `:''}${mark(e.t,raw)}</span><span class="w">${esc(e.w)}</span>${e.s?`<span class="s">${mark(e.s,raw)}</span>`:''}</a></li>`}
+
+// Jobs live only on the phone, so they are looked up as you type. They always come first
+async function jobs(q){
+ if(!window.JobLog||!q)return [];
+ try{return (await JobLog.find({text:q})||[]).map(j=>[1e3,{k:'J',c:(j.codes||[]).join(', '),t:j.fault||'Job',s:[j.cause,j.fix&&'Fix: '+j.fix].filter(Boolean).join(' · '),w:[JobLog.day?.(j.date)||j.date,JobLog.STATUS?.[j.status]||j.status].filter(Boolean).join(' · '),u:j.url}])}catch(e){return []}
+}
+
+async function run(keep){
+ const q=$('#q').value.trim(),me=++seq;
+ if(!keep){only='';open.clear()}
+ store.set('find6090',q);
+ try{history.replaceState(null,'',q?'#q='+encodeURIComponent(q):location.pathname)}catch(e){}
+ if(!q){home();return}
+ const {hits,part,raw}=find(q);
+ const past=await jobs(q);
+ if(me!==seq)return; // a newer search has started
+ const by={};for(const h of [...past,...hits])(by[h[1].k]=by[h[1].k]||[]).push(h);
+ const order=Object.keys(KINDS).filter(k=>by[k]).sort((a,b)=>by[b][0][0]-by[a][0][0]);
+ const n=hits.length+past.length;
+ $('#jump').hidden=order.length<2;
+ $('#jump').innerHTML=`<button type="button" data-k="" aria-pressed="${!only}">All ${n.toLocaleString()}</button>`+order.map(k=>`<button type="button" data-k="${k}" aria-pressed="${only===k}">${KINDS[k]} ${by[k].length.toLocaleString()}</button>`).join('');
+ $('#count').textContent=!n?`Nothing found for “${q}”. Try fewer words, or part of the number.`:part?'Nothing has all of those words. These have most of them.':`${n.toLocaleString()} result${n===1?'':'s'} in ${order.length} place${order.length===1?'':'s'}.`;
+ $('#res').innerHTML=order.filter(k=>!only||only===k).map(k=>{
+  const L=by[k],m=only?Math.max(60,open.has(k)?300:0):open.has(k)?60:FEW,cut=L.slice(0,m);
+  const rest=L.length-cut.length;
+  return `<section><h2>${KINDS[k]} <small>${L.length.toLocaleString()}</small></h2><ul>${cut.map(h=>row(h[1],raw,q)).join('')}</ul>${rest?(m<300?`<button type="button" class="more" data-more="${k}">Show more (${rest.toLocaleString()} left)</button>`:`<p class="meta">${rest.toLocaleString()} more. Add another word to narrow it down.</p>`):''}</section>`}).join('');
+}
+function home(){
+ $('#jump').hidden=true;
+ const rec=store.get('recent6090',[]);
+ $('#count').textContent='Looks through parts, hoses, wiring, the hydraulics guides and the hydraulic schematic in one go.';
+ const b=a=>`<div class="ex">${a.map(t=>`<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+ $('#res').innerHTML=(rec.length?`<h2>Recent</h2>${b(rec)}`:'')+`<h2>Try</h2>${b(['MP3','534-6708','2B18','swing charge','1180','boom relief'])}`;
+}
+function remember(){const q=$('#q').value.trim();if(q.length<2)return;store.set('recent6090',[q,...store.get('recent6090',[]).filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8))}
+
+let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>run(),140)});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);run();remember();$('#q').blur()});
+$('#jump').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('#jump').scrollLeft;only=b.dataset.k;open.clear();run(true).then(()=>{$('#jump').scrollLeft=x})});
+$('#res').addEventListener('click',e=>{
+ const m=e.target.closest('[data-more]');if(m){const k=m.dataset.more;if(open.has(k))only=k;open.add(k);run(true);return}
+ const t=e.target.closest('[data-q]');if(t){$('#q').value=t.dataset.q;run();remember();return}
+ // keep the place in the list for when the person comes back
+ if(e.target.closest('a')){remember();try{sessionStorage.setItem('find6090',JSON.stringify({q:$('#q').value.trim(),only,open:[...open],y:scrollY}))}catch(_){}}
+});
+const fromHash=()=>{const m=location.hash.match(/^#q=(.*)$/);try{return m?decodeURIComponent(m[1]):null}catch(e){return m[1]}};
+addEventListener('hashchange',()=>{const q=fromHash();if(q!==null&&q!==$('#q').value.trim()){$('#q').value=q;run()}});
+$('#q').value=fromHash()??store.get('find6090','');
+load().then(async()=>{
+ let s=null;try{s=JSON.parse(sessionStorage.getItem('find6090'))}catch(e){}
+ if(s&&s.q===$('#q').value.trim()){only=s.only;open=new Set(s.open);await run(true);scrollTo(0,s.y)}else await run();
+}).catch(()=>{$('#count').textContent='Could not load the search data. Open the app once with signal so it can save.'});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
+</body>
+</html>
