@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>6090 job log</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="app-version" content="ab08ec6496">
+
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#e4e0d6,#2c2a26);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#c62828,#ff7b72);--grn:light-dark(#1f6b36,#7fd197);--chip:light-dark(#f1ede2,#262420)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:var(--yi);padding:16px max(4vw,16px) 14px;padding-top:max(20px,env(safe-area-inset-top))}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:800 clamp(30px,6vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0}
+h2{font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:20px 0 8px}
+h3{font:800 21px/1.15 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.sub{margin:4px 0 12px;font-weight:500}
+main{padding:14px max(4vw,16px) calc(40px + env(safe-area-inset-bottom))}
+input,select,textarea{width:100%;font:500 17px Barlow,sans-serif;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=date]{-webkit-appearance:none;appearance:none}
+textarea{min-height:84px;line-height:1.4;field-sizing:content;resize:vertical}
+#q{font:600 20px Barlow,sans-serif;border:3px solid var(--yi);background:#fff;color:#16140f}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:46px;border-radius:9px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.main{background:var(--y);color:var(--yi);border-color:var(--yi)}
+.danger{color:var(--red)}
+:is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+label,.lb{display:block;font-weight:600;margin:14px 0 4px}
+label small,.lb small{font-weight:400;color:var(--mut);font-size:14px}
+.meta{color:var(--mut);font-size:15px;margin:4px 0}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;color:var(--ink);text-decoration:none}
+.card p{margin:0;overflow-wrap:anywhere}
+.card img{width:84px;height:84px;object-fit:cover;border-radius:8px;grid-column:2;grid-row:1/4}
+.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;background:var(--y);color:#16140f;border-radius:5px;padding:0 7px;font:800 17px "Barlow Condensed",sans-serif;margin-right:6px}
+.st{font-weight:600}.st.fixed{color:var(--grn)}.st.open,.st.temp{color:var(--red)}
+.note{border:2px solid var(--y);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.note p{margin:0 0 6px}
+.note .row{margin:6px 0 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:4px 6px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0}
+.ph div{position:relative}
+.ph button.im{padding:0;width:100%;aspect-ratio:1;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .rm{position:absolute;right:4px;top:4px;min-height:44px;min-width:44px;padding:0;background:rgba(22,20,15,.8);color:#fff;border:0;font-size:20px}
+.pl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.pn{font:800 21px/1.1 "Barlow Condensed",sans-serif}
+.qty{display:flex;align-items:center;gap:4px}.qty button{min-width:44px;padding:0}.qty b{font:800 22px "Barlow Condensed",sans-serif;min-width:2ch;text-align:center}
+.fld{margin:14px 0}.fld b{display:block;font-size:14px;color:var(--mut);font-weight:600}.fld div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.save{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:20px -4px 0;padding:10px 4px max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2}
+.save .main{flex:1;font-size:18px;min-height:52px}
+#pv{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column}
+#pv .bar{display:flex;gap:8px;align-items:center;padding:8px;padding-top:max(8px,env(safe-area-inset-top));color:#fff}
+#pv .bar span{flex:1;text-align:center}
+#pvs{flex:1;overflow:auto;overscroll-behavior:contain;display:grid}
+#pvi{width:100%;height:100%;object-fit:contain;margin:auto}
+#pv.z #pvi{width:250%;height:auto;max-width:none}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;width:max-content;max-width:90vw}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="joblog.html" aria-current="page">Job log</a></nav>
+<h1>Job log</h1>
+<div id="hs"><p class="sub">What failed, what fixed it, and the parts you used.</p>
+<input id="q" type="search" autocomplete="off" placeholder="e.g. 1180, slow swing" aria-label="Search past jobs"></div>
+</div></header>
+<main><div class="wrap" id="app"><p class="meta">Opening your log…</p></div></main>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Photo"><div class="bar"><button type="button" id="pvx">‹ Back</button><span id="pvn"></span><button type="button" id="pvp" aria-label="Previous photo">‹</button><button type="button" id="pvq" aria-label="Next photo">›</button><button type="button" id="pvz">Zoom</button></div><div id="pvs"><img id="pvi" alt=""></div></div>
+<input type="file" id="fph" accept="image/*" multiple hidden>
+<input type="file" id="fre" hidden>
+<div class="toast" id="toast" role="status"></div>
+<script src="joblog.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),L=window.JobLog,{esc,day,STATUS,flat}=L,app=$('#app');
+const SYSTEMS=['Swing','Servo / pilot','Valve banks and attachment','Main pumps','Travel and undercarriage','Cooling','Central lube','Electrical','Engine','Structure and bucket','Other'];
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let tt;const toast=(m,ms=2600)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)};
+const fail=e=>{console.error(e);toast(e&&e.name==='QuotaExceededError'?'The phone is out of space. This was not saved.':'That did not save. Try again.',5000)};
+const kv=async k=>(await L.get('kv',k))?.v;
+const setKv=(k,v)=>L.put('kv',{k,v});
+const copy=(t,m)=>navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Could not copy. Try again.')):toast('Could not copy on this browser.');
+// Object URLs for photos, released on each redraw
+let urls=[];const src=(buf)=>{const u=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));urls.push(u);return u};
+const wipe=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+
+// ---- Parts tab job list (same format and storage as the Parts tab) ----
+const jobList=()=>{try{return JSON.parse(localStorage.getItem('job6090')||'{}')||{}}catch(e){return {}}};
+const partKey=p=>(p.part||p.ref||p.desc)+'|'+(p.src||'');
+const partLine=x=>{const extra=[x.sap&&'Mat '+x.sap,x.cat&&'Cat '+x.cat,x.hds&&'HDS '+x.hds].filter(Boolean).join(', ');return `${x.qty} x ${[x.part||x.ref,x.desc].filter(Boolean).join(' - ')}${extra?' ('+extra+')':''}`};
+const partInfo=p=>`<div><span class="pn">${esc(p.part||p.ref||p.desc)}</span>${p.part||p.ref?`<div>${esc(p.desc)}</div>`:''}<div class="meta" style="margin:0">${esc([p.sap&&'Mat '+p.sap,p.cat&&'Cat '+p.cat,p.hds&&'HDS '+p.hds].filter(Boolean).join(' · '))}</div></div>`;
+function addPart(E,p,qty=1){const k=partKey(p),o=E.parts.find(x=>partKey(x)===k);if(o)o.qty+=qty;else E.parts.push({part:p.part||'',ref:p.ref||'',desc:p.desc||'',qty,src:p.src||'',sap:p.sap||'',cat:p.cat||'',hds:p.hds||'',where:p.where||''})}
+// Taking the list in twice must not double the quantities
+function addList(E){const l=Object.values(jobList()).sort((a,b)=>a.t-b.t);l.forEach(p=>{const o=E.parts.find(x=>partKey(x)===partKey(p));if(o)o.qty=Math.max(o.qty,p.qty);else addPart(E,p,p.qty)});return l.length}
+
+// ---- fault code names and parts data, both already in the app ----
+let codeP,partsP;
+const codes=()=>codeP||(codeP=fetch('hydraulics/hub/data.json').then(r=>r.json()).then(d=>Object.fromEntries(d.faults.map(f=>[String(f.id),f.title]))).catch(()=>{codeP=null;return {}}));
+const parts=()=>partsP||(partsP=fetch('parts.json').then(r=>r.json()).then(d=>d.rows.map(a=>{const r=Object.fromEntries(d.fields.map((f,i)=>[f,a[i]]));const t=[r.part,r.cat,r.hds,r.sap,r.ref,r.desc,r.component,r.note].join(' ').toLowerCase();r.h=t+' '+flat(t);return r})).catch(()=>{partsP=null;return []}));
+const toPart=r=>({part:r.part,ref:r.ref,desc:r.desc,src:r.src,sap:r.sap&&r.sap!==r.part?r.sap:'',cat:r.cat&&r.cat!==r.part?r.cat:'',hds:r.hds||'',where:r.component||''});
+const parseCodes=s=>[...new Set(String(s).split(/[\s,;/]+/).map(x=>x.replace(/^#/,'')).filter(Boolean))];
+
+// ---- list ----
+let filt='';
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inApp=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const title=j=>j.fault||(j.codes||[]).map(c=>'Fault '+c).join(', ')||'Untitled job';
+let gen=0;
+async function list(){
+ const g=++gen;$('#hs').hidden=false;
+ const [jobs,bk,dr]=await Promise.all([L.all('jobs'),kv('backup'),kv('draft')]);
+ const q=$('#q').value.trim();
+ let H=q?L.rank(jobs,{codes:parseCodes(q),text:q}):jobs.sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.upd-a.upd);
+ if(filt)H=H.filter(j=>j.status===filt);
+ const th=await Promise.all(H.slice(0,200).map(j=>j.photos?.[0]?L.get('photos',j.photos[0]):null));
+ if(g!==gen||view()!=='list')return;wipe();
+ const due=jobs.filter(j=>j.upd>(bk?.t||0)).length;
+ app.innerHTML=`${ios&&!inApp?'<div class="note"><p><b>You are in Safari.</b> Jobs saved here do not show in the app on your Home Screen. Open the 6090 Ref icon to use the log.</p></div>':''}
+ ${dr?`<div class="note"><p><b>Unfinished job:</b> ${esc(title(dr))}</p><div class="row"><a class="btn main" href="#edit">Continue</a></div></div>`:''}
+ <div class="row"><a class="btn main" href="#new" style="flex:1 1 100%;min-height:52px;font-size:18px">+ Log a job</a>
+ ${jobs.length?`<select id="flt" aria-label="Show" style="width:auto;flex:1"><option value="">All jobs (${jobs.length})</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${filt===k?' selected':''}>${v} (${jobs.filter(j=>j.status===k).length})</option>`).join('')}</select>`:''}</div>
+ ${q||filt?`<p class="meta">${H.length} of ${jobs.length} jobs</p>`:''}
+ ${H.slice(0,200).map((j,i)=>`<a class="card" href="#job-${esc(encodeURIComponent(j.id))}"><p>${(j.codes||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}<b>${esc(title(j))}</b></p>${th[i]?`<img src="${src(th[i].thumb)}" alt="">`:''}<p class="meta">${esc([day(j.date),j.machine,j.system].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>${j.fix||j.cause?`<p class="clip">${esc(j.fix?'Fix: '+j.fix:'Failed: '+j.cause)}</p>`:''}</a>`).join('')||`<p class="meta">${jobs.length?'No jobs match. Try fewer words.':'No jobs yet. Log one and it will come up next time you search the same fault.'}</p>`}
+ ${H.length>200?'<p class="meta">Showing the first 200. Search to narrow it down.</p>':''}
+ <h2>Backup</h2>
+ <p class="meta">Your jobs and photos are saved only on this phone. The phone can clear them, so save a backup file to iCloud Drive or email it to yourself.</p>
+ <p>${bk?`Last backup ${esc(new Date(bk.t).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}))}. `:jobs.length?'<b>Not backed up yet.</b> ':''}${jobs.length&&due?`${due} job${due===1?' is':'s are'} not in a backup.`:bk&&jobs.length?'Everything is backed up.':''}</p>
+ <div class="row"><button type="button" id="bk" class="${due?'main':''}"${jobs.length?'':' hidden'}>Back up now</button><button type="button" id="re">Restore from a backup</button></div>`;
+}
+let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>list().catch(broken),150)});
+
+// ---- one job ----
+let V=null;
+async function show(id){
+ $('#hs').hidden=true;const j=await L.get('jobs',id);
+ if(!j){app.innerHTML='<p>That job is not in this phone\'s log.</p><a class="btn" href="#">‹ All jobs</a>';return}
+ const ph=(await Promise.all((j.photos||[]).map(p=>L.get('photos',p)))).filter(Boolean);
+ const cn=await codes();if(view()!=='job')return;
+ wipe();V={j,ph};const n=Object.keys(jobList()).length;
+ const f=(l,v)=>v?`<div class="fld"><b>${l}</b><div>${esc(v)}</div></div>`:'';
+ app.innerHTML=`<div class="row" style="margin-top:0"><a class="btn" href="#">‹ All jobs</a><button type="button" data-a="edit">Edit</button></div>
+ <h2>${esc(title(j))}</h2>
+ <p class="meta">${esc([day(j.date),j.machine,j.hours&&j.hours+' h',j.system,j.wo&&'Job card '+j.wo].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>
+ ${(j.codes||[]).map(c=>`<p style="margin:4px 0"><span class="tag">${esc(c)}</span>${esc(cn[c]||'')}</p>`).join('')}
+ ${f('What failed',j.cause)}${f('What fixed it',j.fix)}${f('Tests and readings',j.checks)}
+ ${ph.length?`<div class="ph">${ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button></div>`).join('')}</div>`:''}
+ ${j.parts?.length?`<h3 style="margin-top:18px">Parts used</h3><ul class="pl">${j.parts.map(p=>`<li>${partInfo(p)}<span class="pn">× ${esc(p.qty)}</span></li>`).join('')}</ul><div class="row"><button type="button" data-a="cparts">Copy parts</button><button type="button" data-a="again">Add to Parts job list</button></div>`:''}
+ ${j.fromList&&n?`<div class="note"><p>The job list in Parts still has ${n} part${n===1?'':'s'} in it.</p><div class="row"><button type="button" data-a="clearlist">Clear the job list</button><button type="button" data-a="keeplist">Keep it</button></div></div>`:''}
+ <div class="row" style="margin-top:20px"><button type="button" class="main" data-a="copy">Copy for job card</button><button type="button" class="danger" data-a="del">Delete</button></div>`;
+}
+const jobText=j=>[[title(j),(j.codes||[]).length&&'(code '+j.codes.join(', ')+')'].filter(Boolean).join(' '),[day(j.date),j.machine,j.hours&&j.hours+' h'].filter(Boolean).join(', '),j.cause&&'What failed: '+j.cause,j.fix&&'Repair: '+j.fix,j.checks&&'Tests and readings: '+j.checks,j.status!=='fixed'&&'Status: '+STATUS[j.status],j.parts?.length&&'Parts used:\n'+j.parts.map(partLine).join('\n')].filter(Boolean).join('\n');
+
+// ---- add or edit ----
+let E=null,saveT=null;
+const blank=async()=>({id:uid(),isNew:true,date:today(),machine:(await kv('machine'))||'EX006',hours:'',wo:'',codes:[],system:'',fault:'',cause:'',fix:'',checks:'',status:'fixed',parts:[],photos:[]});
+const empty=d=>!d||(d.isNew&&!d.fault&&!d.cause&&!d.fix&&!d.checks&&!d.codes.length&&!d.parts.length&&!d.photos.length);
+// The draft is written as you type, so leaving to look up a part or a phone call loses nothing
+const draftNow=()=>{clearTimeout(saveT);saveT=null;return E?setKv('draft',E):Promise.resolve()};
+const draft=()=>{clearTimeout(saveT);saveT=setTimeout(()=>draftNow().catch(fail),300)};
+const flush=()=>{if(saveT)draftNow().catch(()=>{})};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+function prefill(d,p){
+ (p.get('codes')||'').split(',').filter(Boolean).forEach(c=>{if(!d.codes.includes(c))d.codes.push(c)});
+ if(!d.fault&&p.get('text'))d.fault=p.get('text');
+ if(p.get('parts')&&addList(d))d.fromList=true;
+}
+async function startNew(p){
+ const old=await kv('draft');
+ if(!empty(old)){
+  $('#hs').hidden=true;wipe();
+  app.innerHTML=`<div class="note"><p><b>You have an unfinished job:</b> ${esc(title(old))}</p><div class="row"><button type="button" class="main" id="cont">${p.get('parts')?'Add the parts to it':'Continue it'}</button><button type="button" id="fresh">Discard it and start new</button></div></div><a class="btn" href="#">‹ All jobs</a>`;
+  $('#cont').onclick=async()=>{try{if(p.get('parts'))prefill(old,p);await setKv('draft',old);go('#edit')}catch(e){fail(e)}};
+  $('#fresh').onclick=async()=>{try{await dropDraft(old);await begin(p)}catch(e){fail(e)}};
+  return}
+ await begin(p);
+}
+async function begin(p){const d=await blank();prefill(d,p);await setKv('draft',d);go('#edit')}
+async function dropDraft(d){
+ const s=await L.get('jobs',d.id),keep=new Set(s?.photos||[]);
+ await L.tx(['photos','kv'],'readwrite',t=>{(d.photos||[]).forEach(x=>{if(!keep.has(x))t.objectStore('photos').delete(x)});t.objectStore('kv').delete('draft')});
+ E=null;
+}
+async function edit(){
+ $('#hs').hidden=true;E=await kv('draft');if(!E){go('#');return}
+ if(view()!=='edit')return;wipe();
+ const v=(k,x='')=>`id="f-${k}" data-f="${k}" ${x}`;
+ app.innerHTML=`<h2 style="margin-top:0">${E.isNew?'New job':'Edit job'}</h2>
+ <label for="f-codes">Fault codes <small>if there are any, with a space between them</small></label><input ${v('codes','autocomplete="off" placeholder="e.g. 1180 1190"')} value="${esc(E.codes.join(' '))}">
+ <div id="cinfo"></div>
+ <label for="f-fault">What was the fault?</label><textarea ${v('fault','placeholder="e.g. Slow swing to the left when hot"')} style="min-height:56px">${esc(E.fault)}</textarea>
+ <div id="past"></div>
+ <label for="f-cause">What failed?</label><textarea ${v('cause')}>${esc(E.cause)}</textarea>
+ <label for="f-fix">What fixed it?</label><textarea ${v('fix')}>${esc(E.fix)}</textarea>
+ <span class="lb" id="sl">Is it fixed?</span><div class="seg" role="group" aria-labelledby="sl">${Object.entries(STATUS).map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${E.status===k}">${n}</button>`).join('')}</div>
+ <span class="lb">Photos</span><div class="ph" id="phs"></div><button type="button" id="addph">+ Add photos</button>
+ <span class="lb">Parts used</span><ul class="pl" id="pl"></ul><div id="fl"></div>
+ <input id="pq" type="search" autocomplete="off" placeholder="Find a part by number or name" aria-label="Find a part to add"><ul class="pl" id="pr"></ul>
+ <label for="f-checks">Tests and readings <small>pressures, voltages, settings</small></label><textarea ${v('checks')}>${esc(E.checks)}</textarea>
+ <label for="f-system">System</label><select ${v('system')}><option value="">Not set</option>${SYSTEMS.map(s=>`<option${E.system===s?' selected':''}>${s}</option>`).join('')}</select>
+ <div class="two"><div><label for="f-date">Date</label><input type="date" ${v('date')} value="${esc(E.date)}"></div><div><label for="f-machine">Machine</label><input ${v('machine','autocomplete="off"')} value="${esc(E.machine)}"></div>
+ <div><label for="f-hours">Machine hours</label><input ${v('hours','inputmode="decimal" autocomplete="off"')} value="${esc(E.hours)}"></div><div><label for="f-wo">Job card no.</label><input ${v('wo','autocomplete="off"')} value="${esc(E.wo)}"></div></div>
+ <div class="save"><button type="button" id="cancel">${E.isNew?'Discard':'Cancel'}</button><button type="button" class="main" id="ok">Save job</button></div>`;
+ drawParts();drawPhotos();lookback();scrollTo(0,0);
+}
+function drawParts(){
+ $('#pl').innerHTML=E.parts.map((p,i)=>`<li>${partInfo(p)}<div class="qty"><button type="button" data-pm="${i}" aria-label="One less">−</button><b>${esc(p.qty)}</b><button type="button" data-pp="${i}" aria-label="One more">+</button></div></li>`).join('');
+ const n=Object.keys(jobList()).length;
+ $('#fl').innerHTML=n&&!E.fromList?`<div class="row"><button type="button" id="fromlist">Add the ${n} part${n===1?'':'s'} from my job list</button></div>`:'';
+}
+async function drawPhotos(){
+ const id=E.id,ph=(await Promise.all(E.photos.map(p=>L.get('photos',p)))).filter(Boolean);if(!E||E.id!==id||!$('#phs'))return;
+ V={ph};$('#phs').innerHTML=ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button><button type="button" class="rm" data-rm="${esc(p.id)}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('');
+}
+let lt;
+async function lookback(){
+ const id=E.id,cs=E.codes.slice(),text=E.fault;const [cn,all]=await Promise.all([codes(),L.all('jobs')]);if(!E||E.id!==id||!$('#past'))return;
+ $('#cinfo').innerHTML=cs.filter(c=>cn[c]).map(c=>`<p class="meta"><span class="tag">${esc(c)}</span>${esc(cn[c])}</p>`).join('');
+ const m=L.rank(all.filter(j=>j.id!==id),{codes:cs,text}).slice(0,3);
+ $('#past').innerHTML=m.length?`<div class="note" style="margin-top:10px"><p><b>You've had this before</b></p>${m.map(j=>`<p><a href="#job-${esc(encodeURIComponent(j.id))}" style="color:inherit"><b>${esc(title(j))}</b></a> · ${esc(day(j.date))}${j.fix?'<br>Fix: '+esc(j.fix):''}</p>`).join('')}<p class="meta">Opening one keeps this job as a draft.</p></div>`:'';
+}
+// Shrink to 1600 px so a year of photos stays small enough to keep and back up
+const jpeg=(im,max,q)=>new Promise((ok,no)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{c.width=c.height=0;b?b.arrayBuffer().then(ok,no):no(new Error('photo'))},'image/jpeg',q)});
+$('#fph').addEventListener('change',async e=>{
+ const fs=[...e.target.files];e.target.value='';let bad=0;if(!E)return;const D=E;
+ for(const f of fs){const u=URL.createObjectURL(f);
+  try{const im=new Image();im.src=u;await im.decode();const p={id:uid(),buf:await jpeg(im,1600,.8),thumb:await jpeg(im,320,.75)};
+   if(E!==D)break;await L.put('photos',p);D.photos.push(p.id);await draftNow();
+  }catch(x){if(x.name==='QuotaExceededError'){fail(x);break}bad++}finally{URL.revokeObjectURL(u)}}
+ if(E===D&&$('#phs'))drawPhotos();if(bad)toast(`${bad} photo${bad===1?'':'s'} could not be read`,4000);
+});
+let pt,PR=[];
+async function partSearch(){
+ const raw=$('#pq').value.trim();if(!raw){$('#pr').innerHTML='';return}
+ const R=await parts();if(!$('#pq')||$('#pq').value.trim()!==raw)return;
+ const w=raw.toLowerCase().split(/\s+/),n=flat(raw);
+ PR=R.filter(r=>w.every(t=>r.h.includes(t)||r.h.includes(flat(t)))).map(r=>[flat(r.part)===n||flat(r.ref)===n?0:flat(r.part).includes(n)?1:2,r]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);
+ $('#pr').innerHTML=PR.map((r,i)=>`<li>${partInfo(toPart(r))}<button type="button" data-padd="${i}">Add</button></li>`).join('')+`<li><div>Not listed? Add “${esc(raw)}” as you typed it.</div><button type="button" data-padd="x">Add</button></li>`;
+}
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='pq'){clearTimeout(pt);pt=setTimeout(partSearch,150);return}
+ const k=t.dataset.f;if(!k||!E)return;E[k]=k==='codes'?parseCodes(t.value):t.value;draft();
+ if(k==='codes'||k==='fault'){clearTimeout(lt);lt=setTimeout(()=>lookback().catch(()=>{}),350)}});
+app.addEventListener('change',e=>{if(e.target.id==='flt'){filt=e.target.value;list().catch(broken)}});
+async function save(){
+ await draftNow();
+ if(empty({...E,isNew:true})){toast('Write what the fault was first');$('#f-fault').focus();return}
+ const {isNew,...j}=E;const s=await L.get('jobs',j.id);
+ ['fault','cause','fix','checks','machine','hours','wo'].forEach(k=>j[k]=String(j[k]||'').trim());
+ j.date=j.date||today();j.created=s?.created||Date.now();j.upd=Date.now();
+ const gone=(s?.photos||[]).filter(x=>!j.photos.includes(x));
+ await L.tx(['jobs','photos','kv'],'readwrite',t=>{t.objectStore('jobs').put(j);gone.forEach(x=>t.objectStore('photos').delete(x));const k=t.objectStore('kv');k.delete('draft');k.put({k:'machine',v:j.machine})});
+ E=null;navigator.storage?.persist?.().catch(()=>{}); // ask the phone not to clear it
+ toast('Job saved on this phone');go('#job-'+encodeURIComponent(j.id));
+}
+// Second tap confirms, so one slip with a glove does not lose a job
+const sure=(b,m)=>{if(b.dataset.ok)return true;const o=b.textContent;b.dataset.ok=1;b.textContent=m;setTimeout(()=>{delete b.dataset.ok;b.textContent=o},4000);return false};
+app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{
+ if(b.id==='ok'){b.disabled=true;try{await save()}finally{b.disabled=false}}
+ else if(b.id==='cancel'){if(!sure(b,'Tap again'))return;const x=E;clearTimeout(saveT);saveT=null;await dropDraft(x);go(x.isNew?'#':'#job-'+encodeURIComponent(x.id))}
+ else if(b.id==='addph')$('#fph').click();
+ else if(b.id==='fromlist'){addList(E);E.fromList=true;drawParts();await draftNow()}
+ else if(d.st){E.status=d.st;app.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));await draftNow()}
+ else if(d.rm){E.photos=E.photos.filter(x=>x!==d.rm);await draftNow();drawPhotos()}
+ else if(d.pp){E.parts[d.pp].qty++;drawParts();await draftNow()}
+ else if(d.pm){if(--E.parts[d.pm].qty<1)E.parts.splice(d.pm,1);drawParts();await draftNow()}
+ else if(d.padd){addPart(E,d.padd==='x'?{desc:$('#pq').value.trim()}:toPart(PR[d.padd]));$('#pq').value='';$('#pr').innerHTML='';drawParts();await draftNow();toast('Part added')}
+ else if(b.id==='bk')await backup(b);
+ else if(b.id==='re')$('#fre').click();
+ else if(d.a==='photo')photo(+d.i);
+ else if(d.a==='edit'){const o=await kv('draft');if(!empty(o)&&o.id!==V.j.id){toast('Finish or discard your unfinished job first',4000);go('#edit');return}if(!o||o.id!==V.j.id)await setKv('draft',{...V.j,fromList:false});go('#edit')}
+ else if(d.a==='copy')copy(jobText(V.j),'Copied. Paste it into the job card.');
+ else if(d.a==='cparts')copy(V.j.parts.map(partLine).join('\n'),'Parts copied');
+ else if(d.a==='again'){const J=jobList();let t=Date.now();V.j.parts.forEach(p=>{const k=partKey(p);if(J[k])J[k].qty+=p.qty;else J[k]={...p,t:t++}});localStorage.setItem('job6090',JSON.stringify(J));toast('Added to the job list in Parts')}
+ else if(d.a==='clearlist'||d.a==='keeplist'){if(d.a==='clearlist')localStorage.setItem('job6090','{}');const j={...V.j,fromList:false};await L.put('jobs',j);await show(j.id)}
+ else if(d.a==='del'){if(!sure(b,'Tap again to delete'))return;const j=V.j,o=await kv('draft');await L.tx(['jobs','photos','kv'],'readwrite',t=>{t.objectStore('jobs').delete(j.id);(j.photos||[]).forEach(x=>t.objectStore('photos').delete(x));if(o?.id===j.id)t.objectStore('kv').delete('draft')});toast('Job deleted');go('#')}
+ }catch(x){fail(x)}
+});
+
+// ---- photo viewer ----
+let pi=0,pu=null;
+function photo(i){const P=V.ph;pi=(i+P.length)%P.length;if(pu)URL.revokeObjectURL(pu);pu=URL.createObjectURL(new Blob([P[pi].buf],{type:'image/jpeg'}));$('#pvi').src=pu;$('#pvn').textContent=`${pi+1} of ${P.length}`;$('#pvp').hidden=$('#pvq').hidden=P.length<2;$('#pv').classList.remove('z');$('#pv').hidden=false;document.body.style.overflow='hidden'}
+const pclose=()=>{$('#pv').hidden=true;document.body.style.overflow=''};
+$('#pvx').onclick=pclose;$('#pvp').onclick=()=>photo(pi-1);$('#pvq').onclick=()=>photo(pi+1);$('#pvz').onclick=()=>$('#pv').classList.toggle('z');
+addEventListener('keydown',e=>{if(e.key==='Escape')pclose()});
+
+// ---- backup: a text file, one record a line, so a big log can be read back without filling the phone's memory ----
+const b64=buf=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(new Blob([buf]))});
+const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
+let ready=null;
+async function backup(btn){
+ if(!ready){btn.disabled=true;btn.textContent='Making the backup…';
+  try{const t=Date.now(),jobs=await L.all('jobs'),ids=jobs.flatMap(j=>j.photos||[]),out=[];let n=0;
+   for(const id of ids){const p=await L.get('photos',id);if(!p)continue;out.push(new Blob([JSON.stringify({photo:{id:p.id,buf:await b64(p.buf),thumb:await b64(p.thumb)}})+'\n']));n++}
+   const head=JSON.stringify({app:'6090-job-log',v:1,made:t,jobs:jobs.length,photos:n})+'\n';
+   ready={t,n:jobs.length,file:new File([head,...jobs.map(job=>JSON.stringify({job})+'\n'),...out],`6090-job-log-${today()}.txt`,{type:'text/plain'})};
+  }finally{btn.disabled=false;btn.textContent='Back up now'}}
+ const r=ready;
+ if(navigator.canShare?.({files:[r.file]})){
+  try{await navigator.share({files:[r.file]})}
+  catch(e){if(e.name==='AbortError'){ready=null;return}
+   if(e.name==='NotAllowedError'){btn.textContent='Backup ready. Tap to save it';return} // the phone wants a fresh tap
+   throw e}
+ }else{const a=document.createElement('a');a.href=URL.createObjectURL(r.file);a.download=r.file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ ready=null;await setKv('backup',{t:r.t});toast(`Backup made with ${r.n} job${r.n===1?'':'s'}`);await list();
+}
+async function*lines(f){
+ const rd=f.stream().getReader(),td=new TextDecoder();let b='';
+ for(;;){const {done,value}=await rd.read();b+=done?td.decode():td.decode(value,{stream:true});
+  let i,s=0;while((i=b.indexOf('\n',s))>=0){yield b.slice(s,i);s=i+1}b=b.slice(s);if(done){if(b.trim())yield b;return}}
+}
+const S=v=>typeof v==='string'?v:typeof v==='number'?String(v):'';
+const A=v=>Array.isArray(v)?v:[];
+const clean=j=>({id:S(j.id),date:S(j.date),machine:S(j.machine),hours:S(j.hours),wo:S(j.wo),codes:A(j.codes).map(S).filter(Boolean),system:S(j.system),fault:S(j.fault),cause:S(j.cause),fix:S(j.fix),checks:S(j.checks),status:STATUS[j.status]?j.status:'fixed',parts:A(j.parts).map(p=>({part:S(p.part),ref:S(p.ref),desc:S(p.desc),qty:Math.max(1,+p.qty||1),src:S(p.src),sap:S(p.sap),cat:S(p.cat),hds:S(p.hds),where:S(p.where)})),photos:A(j.photos).map(S).filter(Boolean),created:+j.created||Date.now(),upd:+j.upd||0});
+async function restore(f){
+ const have=new Map((await L.all('jobs')).map(j=>[j.id,j])),got=new Set(await L.keys('photos'));
+ let head=null,add=0,up=0,same=0,nj=0,np=0,cut=false,want=null;
+ for await(const l of lines(f)){let r;try{r=JSON.parse(l)}catch(e){if(!head)break;cut=true;break}
+  if(!head){if(r?.app!=='6090-job-log')break;head=r;continue}
+  if(r.job){nj++;const j=clean(r.job),o=have.get(j.id);if(!j.id)continue;
+   if(!o||j.upd>o.upd){await L.put('jobs',j);have.set(j.id,j);o?up++:add++}else same++}
+  else if(r.photo){np++;want=want||new Set([...have.values()].flatMap(j=>j.photos||[]));const p=r.photo;
+   if(want.has(p.id)&&!got.has(p.id)){await L.put('photos',{id:S(p.id),buf:unb64(p.buf),thumb:unb64(p.thumb)});got.add(p.id)}}}
+ if(!head)return 'That file is not a 6090 job log backup. Nothing was changed.';
+ return `${add} job${add===1?'':'s'} restored${up?`, ${up} updated`:''}${same?`, ${same} already here`:''}.${cut||nj<head.jobs||np<head.photos?' The file was cut short, so some jobs or photos are missing. Try another copy.':''}`;
+}
+$('#fre').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Restoring…',60000);let m;
+ try{m=await restore(f)}catch(x){console.error(x);m=x.name==='QuotaExceededError'?'The phone ran out of space part way. Free some space and restore again.':'The restore stopped part way. Try it again.'}
+ $('#toast').classList.remove('on');await list();app.insertAdjacentHTML('afterbegin',`<div class="note" role="status"><p><b>${esc(m)}</b></p></div>`);scrollTo(0,0)});
+
+// ---- routes ----
+const view=()=>{const h=location.hash.slice(1);return h.startsWith('job-')?'job':/^new(&|$)/.test(h)?'new':h==='edit'?'edit':'list'};
+const go=h=>{if((location.hash||'#')===h)route();else if(view()==='new'||view()==='edit')location.replace(h);else location.hash=h};
+const broken=e=>{console.error(e);app.innerHTML='<div class="note"><p><b>The job log could not open its storage.</b></p><p>Private browsing blocks it. Close the app fully and open it again from the Home Screen.</p></div>'};
+async function route(){
+ flush();pclose();ready=null;const h=location.hash.slice(1),v=view();
+ try{if(v==='job'){await show(decodeURIComponent(h.slice(4)));scrollTo(0,0)}else if(v==='new')await startNew(new URLSearchParams(h.slice(4)));else if(v==='edit')await edit();else{await list()}}catch(e){broken(e)}
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
+</body>
+</html>

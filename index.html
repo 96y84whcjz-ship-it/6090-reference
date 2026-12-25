@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="81342b96ec">
+<meta name="app-version" content="ab08ec6496">
 
 <meta name="claude:search" content="A searchable parts reference for a Cat 6090 FS hydraulic mining shovel. Type a part number, hose code, device tag or description to find it across the parts manual, hose index, electrical catalogue and wiring schematic, with the source document and page for every hit. Also has hose tables by area, schematic sheet index, X8 fuse and relay list, clevis bolt torques and an MCV relief diagram. Parts can be collected into a job list and copied for a job card. Works like a parts counter lookup on a phone.">
 <link rel="stylesheet" href="fonts.css">
@@ -116,7 +116,7 @@ body.hasj{padding-bottom:76px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html" aria-current="page">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a></nav>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="index.html" aria-current="page">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="joblog.html">Job log</a></nav>
 <h1>6090 parts finder</h1>
 <p class="sub">EX006 · Cat 6090 FS. Search part numbers, hose codes, device tags or words across every document loaded so far.</p>
 <form class="sbox" id="sf"><input id="q" type="search" autocomplete="off" placeholder="e.g. 534-6708, MP3, -3S1, filter air" aria-label="Search parts"></form>
@@ -192,7 +192,7 @@ body.hasj{padding-bottom:76px}
 <h2 id="jph">Job list</h2>
 <p class="meta">Change quantities here, then Copy and paste into the job card.</p>
 <ul class="jl" id="jl"></ul>
-<div class="jrow"><button type="button" class="main" id="jcopy">Copy list</button><button type="button" id="jshare" hidden>Share…</button><button type="button" id="jclear">Clear list</button><button type="button" id="jundo" hidden>Undo clear</button></div>
+<div class="jrow"><button type="button" class="main" id="jcopy">Copy list</button><button type="button" id="jshare" hidden>Share…</button><button type="button" id="jlog" hidden>Save to job log</button><button type="button" id="jclear">Clear list</button><button type="button" id="jundo" hidden>Undo clear</button></div>
 <label class="meta" for="jtxt">What gets copied:</label>
 <textarea id="jtxt" readonly></textarea>
 </div></section>
@@ -288,6 +288,7 @@ $('#jl').addEventListener('click',e=>{const m=e.target.closest('[data-jm]'),p=e.
  if(p){J[p.dataset.jp].qty++}else if(m){const k=m.dataset.jm;if(--J[k].qty<1)delete J[k]}else return;undo=null;jsave();jdraw()});
 $('#jcopy').onclick=()=>{const t=jtext();if(!t)return;navigator.clipboard?.writeText(t).then(()=>toast('Job list copied. Paste it into the job card.'),()=>{$('#jtxt').select();toast('Select the text below and copy it')})};
 if(navigator.share)$('#jshare').hidden=false;
+if(APP){$('#jlog').hidden=false;$('#jlog').onclick=()=>{location.href='joblog.html#new&parts=1'}}
 $('#jshare').onclick=()=>{const t=jtext();if(t)navigator.share({title:'Parts for job card',text:t}).catch(()=>{})};
 $('#jclear').onclick=()=>{if(!Object.keys(J).length)return;undo=J;J={};jsave();jdraw();toast('List cleared')};
 $('#jundo').onclick=()=>{if(undo){J=undo;undo=null;jsave();jdraw()}};
