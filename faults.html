@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>6090 faults</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4b400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="6090 Ref">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="app-version" content="6efd286b2b">
+
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16140f,#f1eee6);--mut:light-dark(#5e5a50,#aaa598);--line:light-dark(#d9d4c7,#38342f);--card:light-dark(#fbfaf6,#1b1a18);--y:#f4b400;--yi:#16140f;--red:light-dark(#b3261e,#ff7b72);--soft:light-dark(#fdf3d3,#2c2513);--v:light-dark(#16140f,#f4b400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+.wrap{max-width:860px;margin:0 auto}
+.top{background:var(--y);color:var(--yi);padding:20px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.02;margin:0 0 10px}
+h2{font-size:27px;line-height:1.1;margin:30px 0 10px}
+h3{font-size:21px;line-height:1.15;margin:0}
+p{margin:6px 0;max-width:70ch}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#q{width:100%;font:600 20px Barlow,sans-serif;min-height:52px;padding:10px 14px;border:3px solid var(--yi);border-radius:10px;background:#fff;color:#16140f;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#q:focus{outline:3px solid #fff;outline-offset:2px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;min-height:52px;padding:9px 2px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row b{font-weight:600;flex:1}
+.row small{display:block;color:var(--mut);font-size:15px;font-weight:400}
+.row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:5px}
+.id{font:800 22px/1.2 "Barlow Condensed",sans-serif;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;flex:none;min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:15px}
+.back{margin:0 0 12px}
+.ttl{display:flex;gap:12px;align-items:flex-start}
+.ttl .id{font-size:30px;margin-top:1px}
+.ttl h2{margin:0;font-size:32px}
+.sil{display:inline-block;font-weight:700;border-radius:6px;padding:3px 10px;margin:10px 0 0;border:2px solid #16140f}
+.sil.yellow{background:#ffd400;color:#16140f}.sil.red{background:#b3261e;color:#fff}
+.first{background:var(--y);color:#16140f;border-radius:12px;padding:12px 16px;margin:16px 0;font-weight:500}
+.first strong{font:800 22px/1.2 "Barlow Condensed",sans-serif;display:block}
+.note{border:2px solid var(--red);border-radius:12px;padding:10px 14px;margin:14px 0}
+.note strong{color:var(--red)}
+.cause{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.cause .h{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 20px/32px "Barlow Condensed",sans-serif;text-align:center;margin-top:-3px}
+.cause h3{flex:1;padding-top:1px}
+.cause dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.cause dt{font-weight:600;color:var(--mut)}
+.cause dd{margin:0}.cause dd.x{font-weight:700;color:var(--v)}
+.inf{font-weight:600;border-bottom:2px dotted currentColor}
+.src{margin-top:10px;color:var(--mut);font-size:15px}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.go a,.lnk{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;border-radius:9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.25;background:var(--bg)}
+.go a span{font-weight:400;color:var(--mut);margin-left:6px}
+.rule{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 -6px;cursor:pointer;font-weight:600;width:fit-content}
+.rule input{width:24px;height:24px;margin:0;accent-color:#16140f}
+@media(prefers-color-scheme:dark){.rule input{accent-color:#f4b400}}
+.cause.out{background:none}.cause.out h3{text-decoration:line-through;color:var(--mut)}.cause.out .num{background:var(--mut)}
+.cause.out dl,.cause.out .src,.cause.out .go{display:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.v{font-weight:700;color:var(--v)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
+summary{cursor:pointer;min-height:48px;padding:11px 14px;font-weight:600}
+details>div{padding:0 14px 12px}
+details ol{margin:0;padding-left:24px}li{margin:7px 0}
+details img{display:block;width:100%;height:auto;background:#fff;border-radius:8px}
+.dev{border-bottom:1px solid var(--line);padding:12px 0}
+.dev b{font-size:18px}
+.foot{margin-top:32px;border-top:3px solid var(--y);padding-top:12px;color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="search.html">Search</a><a href="faults.html" aria-current="page">Faults</a><a href="index.html">Parts</a><a href="wiring.html">Wiring</a><a href="hydraulics/hub/index.html">Hydraulics</a><a href="joblog.html">Job log</a></nav>
+<h1>Start from the fault</h1>
+<form id="f" role="search"><input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Fault code or symptom" placeholder="Code or symptom, like slow swing"></form>
+</div></header>
+<main class="wrap" id="m"><p>Loading…</p></main>
+<script src="joblog.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const m=$('#m'),qi=$('#q');
+let D,sysF='',listY=0,shown='';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const TAG=/(^|[^\w.\/:])-?(\d{1,2}[A-Z]\d{1,3}(?:[A-Z]\d)?)(?!\w)/g;
+const tagsIn=(...t)=>{const o=[];for(const x of t)for(const k of String(x||'').matchAll(TAG))if(!o.includes(k[2]))o.push(k[2]);return o};
+const by=(a,k)=>a.find(x=>x.id===k);
+
+/* ---- search ---- */
+const SYN={slew:'swing',slewing:'swing',swinging:'swing',swings:'swing',slewed:'swing',tram:'travel',tramming:'travel',crawler:'track',crawlers:'track',tracks:'track',hyd:'hydraulic',hyds:'hydraulic',hydraulics:'hydraulic',temp:'temperature',temps:'temperature',overheating:'hot',overheat:'hot',overheats:'hot',jib:'boom',hoist:'boom',dipper:'stick',arm:'stick',greasing:'grease',autolube:'grease',lube:'grease',motor:'motor',donk:'engine',engines:'engine',pumps:'pump',lh:'lh',left:'left',sluggish:'slow',weak:'weak',estop:'estop',plc:'controller',ecm:'ecm',stairs:'ladder',charging:'charge',crank:'crank',cranking:'crank',batteries:'battery'};
+const STOP=new Set('the a an is are it its on in of to and or not no wont won doesnt isnt cant will has have my with when at for from code fault error id work works working going both'.split(' '));
+const words=s=>s.toLowerCase().replace(/e[- ]stop/g,'estop').replace(/['’]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
+function index(){
+ for(const x of [...D.codes,...D.sym]){
+  const n=a=>words(a).map(w=>SYN[w]||w);
+  x._t=n(x.t);x._w=n((x.w||'')+' '+x.sys);x._b=n([x.means,x.first,x.does,x.note,...x.causes.map(c=>c.c+' '+c.t)].join(' '));x._d=(x.dev||[]).map(t=>t.toLowerCase());
+ }
+}
+function score(x,ts){let s=0,hit=0;
+ for(const t of ts){let b=0;const p=(a,v)=>{if(v>b&&a.some(w=>w===t))b=v;else if(v-1>b&&t.length>2&&a.some(w=>w.startsWith(t)))b=v-1};
+  if(/^\d+$/.test(t)&&x.page&&x.id.startsWith(t))b=x.id===t?40:12;
+  if(x._d.includes(t))b=Math.max(b,14);
+  p(x._t,8);p(x._w,7);p(x._b,2);if(b)hit++;s+=b}
+ return [hit,s+(hit===ts.length&&!x.page?4:0)];
+}
+function find(q){
+ let ts=words(q).map(w=>SYN[w]||w);const k=ts.filter(t=>!STOP.has(t));if(k.length)ts=k;
+ if(!ts.length)return null;
+ const r=[...D.sym,...D.codes].map(x=>[x,...score(x,ts)]).filter(r=>r[1]);
+ for(const x of r)x[2]*=x[1]/ts.length;   // matching every word beats matching one word well
+ const max=Math.max(0,...r.map(x=>x[2]));
+ return r.filter(x=>x[2]>=max*.4).sort((a,b)=>b[2]-a[2]).map(x=>x[0]);
+}
+
+/* ---- lists ---- */
+const symRow=s=>`<a class="row" href="#s-${esc(s.id)}"><b>${esc(s.t)}</b></a>`;
+const codeRow=c=>`<a class="row" href="#c${esc(c.id)}"><span class="id">${esc(c.id)}</span><b>${esc(c.t)}</b></a>`;
+const rows=(a,f)=>`<div class="rows">${a.map(f).join('')}</div>`;
+function list(){
+ const q=qi.value.trim(),sys=[...new Set(D.sym.map(s=>s.sys))];
+ document.title='6090 faults';shown='';
+ if(q){
+  const r=find(q)||[],S=r.filter(x=>!x.page),C=r.filter(x=>x.page);
+  const num=/^\d+$/.test(q);
+  m.innerHTML=(num&&!by(D.codes,q)?`<p><b>${esc(q)} is not a code in the troubleshooting manual.</b>${r.length?' These start with it or mention it.':''} Engine codes come from the engine maker, not this list.</p>`:'')+
+   (r.length?(S.length?`<h2>Symptoms</h2>${rows(S,symRow)}`:'')+(C.length?`<h2>Fault codes</h2>${rows(C.slice(0,60),codeRow)}${C.length>60?`<p class="mut">Showing 60 of ${C.length}. Add a word to narrow it.</p>`:''}`:'')
+    :num?'':`<p><b>Nothing matches “${esc(q)}”.</b> Try fewer words, the function that is playing up, or a device tag like 2B7.</p>`);
+  if(num&&by(D.codes,q)){const a=m.querySelector(`a[href="#c${q}"]`);if(a&&S.length){const h=document.createElement('div');h.className='rows';h.append(a.cloneNode(true));m.prepend(h)}}
+  return;
+ }
+ const pick=sysF?[sysF]:sys;
+ m.innerHTML=`<div class="chips" role="group" aria-label="System">${['',...sys].map(s=>`<button type="button" data-sys="${esc(s)}" aria-pressed="${s===sysF}">${esc(s||'All')}</button>`).join('')}</div>`+
+  pick.map(s=>`<h2>${esc(s)}</h2>${rows(D.sym.filter(x=>x.sys===s),symRow)}${(n=>n.length?`<details><summary>${n.length} fault code${n.length>1?'s':''}</summary><div>${rows(n,codeRow)}</div></details>`:'')(D.codes.filter(x=>x.sys===s))}`).join('')+foot();
+}
+const foot=()=>`<p class="foot">Causes, tests and pressures come from your own manuals and sheets, and each one says which. The manuals do not rank causes, so the order here is a judgement: quickest and most telling check first. Anything marked <span class="inf">Inferred</span> is worked out, not written in a manual. Isolate and follow site procedure, and check the manual page before setting anything.</p>`;
+
+/* ---- fault page ---- */
+const wlink=t=>`wiring.html#${D.wset}-${D.dev[t].s}-${encodeURIComponent(t)}`;
+function links(c){
+ const o=tagsIn(c.c,c.t,c.e).filter(t=>D.dev[t]).map(t=>`<a href="${wlink(t)}">-${t}<span>Wiring sheet ${D.dev[t].s}</span></a>`);
+ for(const l of c.l||[]){const v=l.slice(2),nm=D.links[l]||'';
+  if(l[0]==='s'){const [vol,n]=v.split('-');o.push(`<a href="hydraulics/schematic/index.html#v${vol}-${n}">${esc(nm)}<span>Schematic ${n}</span></a>`)}
+  else o.push(`<a href="index.html#q=${encodeURIComponent(v)}">${esc(v)}<span>${esc(/^\(/.test(nm)?'Part':nice(nm))}</span></a>`)}
+ return o.length?`<div class="go">${o.join('')}</div>`:'';
+}
+const nice=s=>{s=s.replace(/\s*\(REMAN[^)]*\)/,'');return s===s.toUpperCase()?s[0]+s.slice(1).toLowerCase():s};
+const srcs=(c,x)=>c.s.map(k=>(D.src[k]||[k])[0]+(k==='TS'&&x.page?`, page 9.7.3-${x.page}`:'')).join(' · ');
+const key=x=>x.page?'c'+x.id:'s-'+x.id;
+function causes(x){const out=store.get('faultsOut',{})[key(x)]||[];
+ return x.causes.map((c,i)=>{const k=out.includes(c.c);return `<div class="cause${k?' out':''}"><div class="h"><span class="num">${i+1}</span><h3>${esc(c.c)}</h3></div>
+ <dl>${c.t?`<dt>Test</dt><dd>${esc(c.t)}</dd>`:''}${c.e?`<dt>Expect</dt><dd class="x">${esc(c.e)}</dd>`:''}</dl>${links(c)}
+ <div class="src">${c.i?`<span class="inf">Inferred</span>, based on: `:'From: '}${esc(srcs(c,x))}</div>
+ <label class="rule"><input type="checkbox" data-out="${i}"${k?' checked':''}>Ruled out</label></div>`}).join('')}
+function devices(x){
+ const T=x.dev||[];if(!T.length)return '';
+ return `<h2>Where it is on the machine</h2>`+T.map(t=>{const d=D.dev[t];
+  if(!d)return `<div class="dev"><b>-${t}</b><p class="mut">The manual uses this tag. It is not on drawing 3739048.</p></div>`;
+  const like=(d.like||[]).filter(k=>D.dev[k]);
+  return `<div class="dev"><b>-${t}</b> ${esc(d.l)}${d.loc?`<div class="mut">${esc(d.loc)}</div>`:''}
+  ${d.feed?`<p>24 V feed: breaker -${d.feed}. If it trips, every sensor on it drops out together.</p>`:''}${like.length?`<p>Same part number, so you can swap to test: ${like.map(k=>`-${k} (${esc(D.dev[k].l)})`).join(', ')}.</p>`:''}
+  <div class="go"><a href="${wlink(t)}">Wiring sheet ${d.s}</a>${d.p?`<a href="index.html#q=${encodeURIComponent(d.p)}">${esc(d.p)}<span>Part</span></a>`:''}${d.feed&&D.dev[d.feed]?`<a href="${wlink(d.feed)}">-${d.feed}<span>Breaker, sheet ${D.dev[d.feed].s}</span></a>`:''}</div></div>`}).join('');
+}
+function page(x){
+ const code=!!x.page,k=key(x);shown=k;document.title=(code?x.id+' ':'')+x.t+' · 6090 faults';
+ const rel=code?(x.sym||[]).map(i=>by(D.sym,i)).filter(Boolean):[];
+ const pg=p=>`<details><summary>Manual page 9.7.3-${p}</summary><div><img loading="lazy" alt="Troubleshooting manual page 9.7.3-${p}" src="hydraulics/hub/img/ts-${String(p+1).padStart(3,'0')}.jpg"></div></details>`;
+ m.innerHTML=`<button type="button" class="back" id="bk">Back to the list</button>
+ <div class="ttl">${code?`<span class="id">${esc(x.id)}</span>`:''}<h2>${esc(x.t)}</h2></div>
+ ${x.sil?`<div class="sil ${esc(x.sil)}">${x.sil==='red'?'SIL red: safe stop':'SIL yellow: 48 hours to fix before it goes red'}</div>`:''}
+ ${x.means?`<p>${esc(x.means)}</p>`:''}${x.does?`<p><b>On the machine:</b> ${esc(x.does)}</p>`:''}${x.trig?`<p><b>Comes up when:</b> ${esc(x.trig)}</p>`:''}
+ ${x.first?`<div class="first"><strong>Check this first</strong>${esc(x.first)}</div>`:''}
+ ${x.note?`<div class="note"><strong>Watch out.</strong> ${esc(x.note)}</div>`:''}
+ <div id="jl"></div>
+ <div class="bar"><h2>Likely causes, in order</h2><button type="button" id="rs" hidden>Clear ticks</button></div>
+ <div id="cs">${causes(x)}</div>
+ ${(x.steps||[]).length?`<h2>Steps</h2><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+ ${(x.press||[]).length?`<h2>Pressures and readings to expect</h2><table><thead><tr><th>What</th><th>Expect</th><th>Where</th></tr></thead><tbody>${x.press.map(p=>`<tr><td>${esc(p[0])}<div class="mut">${esc(p[3].split(', ').map(s=>(D.src[s]||[s])[0]).join(' · '))}</div></td><td class="v">${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join('')}</tbody></table>`:''}
+ ${(x.procs||[]).length?`<h2>How to do the checks</h2>${x.procs.map(i=>{const p=D.procs[i];return `<details><summary>${esc(p.t)}</summary><div><ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><a class="lnk" href="hydraulics/${p.g}/index.html#procedures">Open in the ${esc(D.guides[p.g])} guide</a></div></details>`}).join('')}`:''}
+ ${devices(x)}
+ ${rel.length?`<h2>Related symptoms</h2>${rows(rel,symRow)}`:''}
+ ${(x.codes||[]).length?`<h2>Codes that go with it</h2>${rows(x.codes.map(i=>by(D.codes,i)),codeRow)}`:''}
+ ${code?`<h2>From the manual</h2>${pg(x.page)}`:''}
+ ${x.guide?`<p style="margin-top:20px"><a class="lnk" href="hydraulics/${x.guide}/index.html#diagnose">${esc(D.guides[x.guide])} guide</a></p>`:''}
+ ${foot()}`;
+ ticks();
+ $('#bk').onclick=()=>{location.hash=''};
+ $('#rs').onclick=()=>{const o=store.get('faultsOut',{});delete o[k];store.set('faultsOut',o);$('#cs').innerHTML=causes(x);ticks()};
+ $('#cs').onchange=e=>{const i=e.target.dataset.out;if(i===undefined)return;const o=store.get('faultsOut',{}),a=new Set(o[k]||[]),c=x.causes[i].c;
+  e.target.checked?a.add(c):a.delete(c);a.size?o[k]=[...a]:delete o[k];store.set('faultsOut',o);e.target.closest('.cause').classList.toggle('out',e.target.checked);ticks()};
+ if(window.JobLog&&JobLog.past)Promise.resolve(JobLog.past($('#jl'),code?{codes:[x.id],text:''}:{codes:[],text:x.t})).catch(()=>{});
+}
+const ticks=()=>{$('#rs').hidden=!$('#cs input:checked')};
+
+function route(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ const x=/^c\d+$/.test(h)?by(D.codes,h.slice(1)):/^s-/.test(h)?by(D.sym,h.slice(2)):null;
+ if(x){if(!shown)listY=scrollY;page(x);scrollTo(0,0)}
+ else{if(h.startsWith('q='))qi.value=h.slice(2);list();scrollTo(0,listY)}
+}
+addEventListener('hashchange',()=>D&&route());
+m.addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(b){sysF=b.dataset.sys;list();m.querySelector(`[data-sys="${sysF}"]`).focus({preventScroll:true})}});
+let tm;const typed=()=>{listY=0;if(location.hash)history.pushState(null,'',location.pathname+location.search);list()};
+qi.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&typed(),120)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();if(!D)return;clearTimeout(tm);const q=qi.value.trim();qi.blur();
+ if(by(D.codes,q)){location.hash='c'+q;return}typed()});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+fetch('faults.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;index();route()}).catch(()=>{m.innerHTML='<p><b>The fault list did not load.</b> Open the app once with signal so it can save itself to the phone, then try again.</p>'});
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}))</script>
+</body>
+</html>
