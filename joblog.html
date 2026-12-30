@@ -59,6 +59,8 @@ label small,.lb small{font-weight:400;color:var(--mut);font-size:14px}
 .ph .rm{position:absolute;right:4px;top:4px;min-height:44px;min-width:44px;padding:0;background:rgba(22,20,15,.8);color:#fff;border:0;font-size:20px}
 .pl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
 .pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.logo{background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px;margin:8px 0;display:flex;justify-content:center}
+.logo img{max-width:100%;max-height:120px;display:block}
 .pn{font:800 21px/1.1 "Barlow Condensed",sans-serif}
 .qty{display:flex;align-items:center;gap:4px}.qty button{min-width:44px;padding:0}.qty b{font:800 22px "Barlow Condensed",sans-serif;min-width:2ch;text-align:center}
 .fld{margin:14px 0}.fld b{display:block;font-size:14px;color:var(--mut);font-weight:600}.fld div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
@@ -87,8 +89,10 @@ label small,.lb small{font-weight:400;color:var(--mut);font-size:14px}
 <div id="pv" hidden role="dialog" aria-modal="true" aria-label="Photo"><div class="bar"><button type="button" id="pvx">‹ Back</button><span id="pvn"></span><button type="button" id="pvp" aria-label="Previous photo">‹</button><button type="button" id="pvq" aria-label="Next photo">›</button><button type="button" id="pvz">Zoom</button></div><div id="pvs"><img id="pvi" alt=""></div></div>
 <input type="file" id="fph" accept="image/*" multiple hidden>
 <input type="file" id="fre" hidden>
+<input type="file" id="flg" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 <script src="joblog.js"></script>
+<script src="joblog-pdf.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),L=window.JobLog,{esc,day,STATUS,flat}=L,app=$('#app');
@@ -128,7 +132,7 @@ const title=j=>j.fault||(j.codes||[]).map(c=>'Fault '+c).join(', ')||'Untitled j
 let gen=0;
 async function list(){
  const g=++gen;$('#hs').hidden=false;
- const [jobs,bk,dr]=await Promise.all([L.all('jobs'),kv('backup'),kv('draft')]);
+ const [jobs,bk,dr,bz]=await Promise.all([L.all('jobs'),kv('backup'),kv('draft'),kv('biz')]);
  const q=$('#q').value.trim();
  let H=q?L.rank(jobs,{codes:parseCodes(q),text:q}):jobs.sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.upd-a.upd);
  if(filt)H=H.filter(j=>j.status===filt);
@@ -142,6 +146,9 @@ async function list(){
  ${q||filt?`<p class="meta">${H.length} of ${jobs.length} jobs</p>`:''}
  ${H.slice(0,200).map((j,i)=>`<a class="card" href="#job-${esc(encodeURIComponent(j.id))}"><p>${(j.codes||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}<b>${esc(title(j))}</b></p>${th[i]?`<img src="${src(th[i].thumb)}" alt="">`:''}<p class="meta">${esc([day(j.date),j.machine,j.system].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>${j.fix||j.cause?`<p class="clip">${esc(j.fix?'Fix: '+j.fix:'Failed: '+j.cause)}</p>`:''}</a>`).join('')||`<p class="meta">${jobs.length?'No jobs match. Try fewer words.':'No jobs yet. Log one and it will come up next time you search the same fault.'}</p>`}
  ${H.length>200?'<p class="meta">Showing the first 200. Search to narrow it down.</p>':''}
+ <h2>PDF reports</h2>
+ <p class="meta">Open a saved job and tap Save as PDF. Your logo and business details go at the top.</p>
+ <div class="row"><a class="btn" href="#biz">${bz?'Change logo and business details':'Add logo and business details'}</a></div>
  <h2>Backup</h2>
  <p class="meta">Your jobs and photos are saved only on this phone. The phone can clear them, so save a backup file to iCloud Drive or email it to yourself.</p>
  <p>${bk?`Last backup ${esc(new Date(bk.t).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}))}. `:jobs.length?'<b>Not backed up yet.</b> ':''}${jobs.length&&due?`${due} job${due===1?' is':'s are'} not in a backup.`:bk&&jobs.length?'Everything is backed up.':''}</p>
@@ -156,23 +163,56 @@ async function show(id){
  if(!j){app.innerHTML='<p>That job is not in this phone\'s log.</p><a class="btn" href="#">‹ All jobs</a>';return}
  const ph=(await Promise.all((j.photos||[]).map(p=>L.get('photos',p)))).filter(Boolean);
  const cn=await codes();if(view()!=='job')return;
- wipe();V={j,ph};const n=Object.keys(jobList()).length;
+ wipe();V={j,ph,cn};pdf=null;JobPDF.load().catch(()=>{});const n=Object.keys(jobList()).length;
  const f=(l,v)=>v?`<div class="fld"><b>${l}</b><div>${esc(v)}</div></div>`:'';
- app.innerHTML=`<div class="row" style="margin-top:0"><a class="btn" href="#">‹ All jobs</a><button type="button" data-a="edit">Edit</button></div>
+ app.innerHTML=`<div class="row" style="margin-top:0"><a class="btn" href="#">‹ All jobs</a><button type="button" data-a="edit">Edit</button><button type="button" class="main" data-a="pdf" style="flex:1 1 auto">Save as PDF</button></div>
  <h2>${esc(title(j))}</h2>
- <p class="meta">${esc([day(j.date),j.machine,j.hours&&j.hours+' h',j.system,j.wo&&'Job card '+j.wo].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>
+ <p class="meta">${esc([day(j.date),j.customer,j.machine,j.hours&&j.hours+' h',j.system,j.wo&&'Job card '+j.wo].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>
  ${(j.codes||[]).map(c=>`<p style="margin:4px 0"><span class="tag">${esc(c)}</span>${esc(cn[c]||'')}</p>`).join('')}
  ${f('What failed',j.cause)}${f('What fixed it',j.fix)}${f('Tests and readings',j.checks)}
  ${ph.length?`<div class="ph">${ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button></div>`).join('')}</div>`:''}
  ${j.parts?.length?`<h3 style="margin-top:18px">Parts used</h3><ul class="pl">${j.parts.map(p=>`<li>${partInfo(p)}<span class="pn">× ${esc(p.qty)}</span></li>`).join('')}</ul><div class="row"><button type="button" data-a="cparts">Copy parts</button><button type="button" data-a="again">Add to Parts job list</button></div>`:''}
  ${j.fromList&&n?`<div class="note"><p>The job list in Parts still has ${n} part${n===1?'':'s'} in it.</p><div class="row"><button type="button" data-a="clearlist">Clear the job list</button><button type="button" data-a="keeplist">Keep it</button></div></div>`:''}
- <div class="row" style="margin-top:20px"><button type="button" class="main" data-a="copy">Copy for job card</button><button type="button" class="danger" data-a="del">Delete</button></div>`;
+ <div class="row" style="margin-top:20px"><button type="button" class="main" data-a="copy">Copy for job card</button><a class="btn" href="#biz">Logo and details</a><button type="button" class="danger" data-a="del">Delete</button></div>`;
 }
-const jobText=j=>[[title(j),(j.codes||[]).length&&'(code '+j.codes.join(', ')+')'].filter(Boolean).join(' '),[day(j.date),j.machine,j.hours&&j.hours+' h'].filter(Boolean).join(', '),j.cause&&'What failed: '+j.cause,j.fix&&'Repair: '+j.fix,j.checks&&'Tests and readings: '+j.checks,j.status!=='fixed'&&'Status: '+STATUS[j.status],j.parts?.length&&'Parts used:\n'+j.parts.map(partLine).join('\n')].filter(Boolean).join('\n');
+const jobText=j=>[[title(j),(j.codes||[]).length&&'(code '+j.codes.join(', ')+')'].filter(Boolean).join(' '),[day(j.date),j.customer,j.machine,j.hours&&j.hours+' h'].filter(Boolean).join(', '),j.cause&&'What failed: '+j.cause,j.fix&&'Repair: '+j.fix,j.checks&&'Tests and readings: '+j.checks,j.status!=='fixed'&&'Status: '+STATUS[j.status],j.parts?.length&&'Parts used:\n'+j.parts.map(partLine).join('\n')].filter(Boolean).join('\n');
+
+// ---- PDF report: business details live in the kv store under 'biz', only on this phone ----
+let B=null,pdf=null,back='#';
+const BIZ=[['name','Business name','organization'],['tech','Your name','name'],['abn','ABN','off'],['phone','Phone','tel'],['email','Email','email']];
+async function biz(){
+ $('#hs').hidden=true;const x=(await kv('biz'))||{};if(view()!=='biz')return;B={...x};
+ app.innerHTML=`<div class="row" style="margin-top:0"><a class="btn" href="${esc(back)}">‹ Back</a></div>
+ <h2>Logo and business details</h2><p class="meta">These go at the top of every PDF. You set them once, and they stay on this phone. Leave out anything you don't want shown.</p>
+ <span class="lb">Logo</span><div id="lg"></div>
+ ${BIZ.map(([k,l,a])=>`<label for="b-${k}">${l}</label><input id="b-${k}" autocomplete="${a}"${k==='email'?' type="email"':k==='phone'?' type="tel"':k==='abn'?' inputmode="numeric"':''} value="${esc(B[k])}">`).join('')}
+ <label for="b-address">Address or website</label><textarea id="b-address" style="min-height:56px">${esc(B.address)}</textarea>
+ <div class="save"><button type="button" class="main" id="bzok">Save details</button></div>`;
+ drawLogo();scrollTo(0,0);
+}
+function drawLogo(){$('#lg').innerHTML=`${B.logo?`<div class="logo"><img src="${src(B.logo.buf)}" alt="Your logo"></div>`:''}<div class="row"><button type="button" id="lgadd">${B.logo?'Change logo':'+ Add logo from Photos'}</button>${B.logo?'<button type="button" class="danger" id="lgrm">Remove</button>':''}</div>`}
+$('#flg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!B)return;const D=B;
+ try{const g=await JobPDF.logo(f);if(B===D&&$('#lg')){B.logo=g;drawLogo()}}catch(x){console.error(x);toast('That picture could not be read. Try another one.',4000)}});
+async function saveBiz(){[...BIZ.map(x=>x[0]),'address'].forEach(k=>B[k]=$('#b-'+k).value.trim());await setKv('biz',B);navigator.storage?.persist?.().catch(()=>{});toast('Details saved on this phone');go(back)}
+async function savePdf(btn){
+ const v=V,bz=await kv('biz');
+ if(!bz){go('#biz');toast('Add your logo and details once, then save the PDF',4500);return}
+ if(!pdf){btn.disabled=true;btn.textContent='Making the PDF…';
+  try{const f=await JobPDF.make({job:v.j,photos:v.ph,biz:bz,codeNames:v.cn});if(V!==v)return;pdf=f}
+  catch(e){console.error(e);toast('The PDF could not be made. Try again.',5000);return}
+  finally{btn.disabled=false;btn.textContent='Save as PDF'}
+  if(pdf.missed)toast(`${pdf.missed} photo${pdf.missed===1?'':'s'} could not be added`,4000)}
+ if(navigator.canShare?.({files:[pdf]})){
+  try{await navigator.share({files:[pdf]})}
+  catch(e){if(e.name==='NotAllowedError'){btn.textContent='PDF ready. Tap to save it';return} // the phone wants a fresh tap
+   if(e.name!=='AbortError')throw e}
+ }else{const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download=pdf.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ btn.textContent='Save as PDF';
+}
 
 // ---- add or edit ----
 let E=null,saveT=null;
-const blank=async()=>({id:uid(),isNew:true,date:today(),machine:(await kv('machine'))||'EX006',hours:'',wo:'',codes:[],system:'',fault:'',cause:'',fix:'',checks:'',status:'fixed',parts:[],photos:[]});
+const blank=async()=>({id:uid(),isNew:true,date:today(),customer:(await kv('customer'))||'',machine:(await kv('machine'))||'EX006',hours:'',wo:'',codes:[],system:'',fault:'',cause:'',fix:'',checks:'',status:'fixed',parts:[],photos:[]});
 const empty=d=>!d||(d.isNew&&!d.fault&&!d.cause&&!d.fix&&!d.checks&&!d.codes.length&&!d.parts.length&&!d.photos.length);
 // The draft is written as you type, so leaving to look up a part or a phone call loses nothing
 const draftNow=()=>{clearTimeout(saveT);saveT=null;return E?setKv('draft',E):Promise.resolve()};
@@ -217,6 +257,7 @@ async function edit(){
  <input id="pq" type="search" autocomplete="off" placeholder="Find a part by number or name" aria-label="Find a part to add"><ul class="pl" id="pr"></ul>
  <label for="f-checks">Tests and readings <small>pressures, voltages, settings</small></label><textarea ${v('checks')}>${esc(E.checks)}</textarea>
  <label for="f-system">System</label><select ${v('system')}><option value="">Not set</option>${SYSTEMS.map(s=>`<option${E.system===s?' selected':''}>${s}</option>`).join('')}</select>
+ <label for="f-customer">Customer or site <small>shown on the PDF</small></label><input ${v('customer','autocomplete="off"')} value="${esc(E.customer)}">
  <div class="two"><div><label for="f-date">Date</label><input type="date" ${v('date')} value="${esc(E.date)}"></div><div><label for="f-machine">Machine</label><input ${v('machine','autocomplete="off"')} value="${esc(E.machine)}"></div>
  <div><label for="f-hours">Machine hours</label><input ${v('hours','inputmode="decimal" autocomplete="off"')} value="${esc(E.hours)}"></div><div><label for="f-wo">Job card no.</label><input ${v('wo','autocomplete="off"')} value="${esc(E.wo)}"></div></div>
  <div class="save"><button type="button" id="cancel">${E.isNew?'Discard':'Cancel'}</button><button type="button" class="main" id="ok">Save job</button></div>`;
@@ -265,10 +306,10 @@ async function save(){
  await draftNow();
  if(empty({...E,isNew:true})){toast('Write what the fault was first');$('#f-fault').focus();return}
  const {isNew,...j}=E;const s=await L.get('jobs',j.id);
- ['fault','cause','fix','checks','machine','hours','wo'].forEach(k=>j[k]=String(j[k]||'').trim());
+ ['fault','cause','fix','checks','customer','machine','hours','wo'].forEach(k=>j[k]=String(j[k]||'').trim());
  j.date=j.date||today();j.created=s?.created||Date.now();j.upd=Date.now();
  const gone=(s?.photos||[]).filter(x=>!j.photos.includes(x));
- await L.tx(['jobs','photos','kv'],'readwrite',t=>{t.objectStore('jobs').put(j);gone.forEach(x=>t.objectStore('photos').delete(x));const k=t.objectStore('kv');k.delete('draft');k.put({k:'machine',v:j.machine})});
+ await L.tx(['jobs','photos','kv'],'readwrite',t=>{t.objectStore('jobs').put(j);gone.forEach(x=>t.objectStore('photos').delete(x));const k=t.objectStore('kv');k.delete('draft');k.put({k:'machine',v:j.machine});k.put({k:'customer',v:j.customer})});
  E=null;navigator.storage?.persist?.().catch(()=>{}); // ask the phone not to clear it
  toast('Job saved on this phone');go('#job-'+encodeURIComponent(j.id));
 }
@@ -287,6 +328,10 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
  else if(d.padd){addPart(E,d.padd==='x'?{desc:$('#pq').value.trim()}:toPart(PR[d.padd]));$('#pq').value='';$('#pr').innerHTML='';drawParts();await draftNow();toast('Part added')}
  else if(b.id==='bk')await backup(b);
  else if(b.id==='re')$('#fre').click();
+ else if(b.id==='lgadd')$('#flg').click();
+ else if(b.id==='lgrm'){B.logo=null;drawLogo()}
+ else if(b.id==='bzok')await saveBiz();
+ else if(d.a==='pdf')await savePdf(b);
  else if(d.a==='photo')photo(+d.i);
  else if(d.a==='edit'){const o=await kv('draft');if(!empty(o)&&o.id!==V.j.id){toast('Finish or discard your unfinished job first',4000);go('#edit');return}if(!o||o.id!==V.j.id)await setKv('draft',{...V.j,fromList:false});go('#edit')}
  else if(d.a==='copy')copy(jobText(V.j),'Copied. Paste it into the job card.');
@@ -312,6 +357,7 @@ async function backup(btn){
  if(!ready){btn.disabled=true;btn.textContent='Making the backup…';
   try{const t=Date.now(),jobs=await L.all('jobs'),ids=jobs.flatMap(j=>j.photos||[]),out=[];let n=0;
    for(const id of ids){const p=await L.get('photos',id);if(!p)continue;out.push(new Blob([JSON.stringify({photo:{id:p.id,buf:await b64(p.buf),thumb:await b64(p.thumb)}})+'\n']));n++}
+   const z=await kv('biz');if(z)out.push(new Blob([JSON.stringify({biz:{...z,logo:z.logo?{...z.logo,buf:await b64(z.logo.buf)}:null}})+'\n']));
    const head=JSON.stringify({app:'6090-job-log',v:1,made:t,jobs:jobs.length,photos:n})+'\n';
    ready={t,n:jobs.length,file:new File([head,...jobs.map(job=>JSON.stringify({job})+'\n'),...out],`6090-job-log-${today()}.txt`,{type:'text/plain'})};
   }finally{btn.disabled=false;btn.textContent='Back up now'}}
@@ -331,7 +377,7 @@ async function*lines(f){
 }
 const S=v=>typeof v==='string'?v:typeof v==='number'?String(v):'';
 const A=v=>Array.isArray(v)?v:[];
-const clean=j=>({id:S(j.id),date:S(j.date),machine:S(j.machine),hours:S(j.hours),wo:S(j.wo),codes:A(j.codes).map(S).filter(Boolean),system:S(j.system),fault:S(j.fault),cause:S(j.cause),fix:S(j.fix),checks:S(j.checks),status:STATUS[j.status]?j.status:'fixed',parts:A(j.parts).map(p=>({part:S(p.part),ref:S(p.ref),desc:S(p.desc),qty:Math.max(1,+p.qty||1),src:S(p.src),sap:S(p.sap),cat:S(p.cat),hds:S(p.hds),where:S(p.where)})),photos:A(j.photos).map(S).filter(Boolean),created:+j.created||Date.now(),upd:+j.upd||0});
+const clean=j=>({id:S(j.id),date:S(j.date),customer:S(j.customer),machine:S(j.machine),hours:S(j.hours),wo:S(j.wo),codes:A(j.codes).map(S).filter(Boolean),system:S(j.system),fault:S(j.fault),cause:S(j.cause),fix:S(j.fix),checks:S(j.checks),status:STATUS[j.status]?j.status:'fixed',parts:A(j.parts).map(p=>({part:S(p.part),ref:S(p.ref),desc:S(p.desc),qty:Math.max(1,+p.qty||1),src:S(p.src),sap:S(p.sap),cat:S(p.cat),hds:S(p.hds),where:S(p.where)})),photos:A(j.photos).map(S).filter(Boolean),created:+j.created||Date.now(),upd:+j.upd||0});
 async function restore(f){
  const have=new Map((await L.all('jobs')).map(j=>[j.id,j])),got=new Set(await L.keys('photos'));
  let head=null,add=0,up=0,same=0,nj=0,np=0,cut=false,want=null;
@@ -339,6 +385,7 @@ async function restore(f){
   if(!head){if(r?.app!=='6090-job-log')break;head=r;continue}
   if(r.job){nj++;const j=clean(r.job),o=have.get(j.id);if(!j.id)continue;
    if(!o||j.upd>o.upd){await L.put('jobs',j);have.set(j.id,j);o?up++:add++}else same++}
+  else if(r.biz){if(!await kv('biz')){const z=r.biz,o={logo:z.logo?{buf:unb64(z.logo.buf),w:+z.logo.w,h:+z.logo.h}:null};['name','tech','abn','phone','email','address'].forEach(k=>o[k]=S(z[k]));await setKv('biz',o)}}
   else if(r.photo){np++;want=want||new Set([...have.values()].flatMap(j=>j.photos||[]));const p=r.photo;
    if(want.has(p.id)&&!got.has(p.id)){await L.put('photos',{id:S(p.id),buf:unb64(p.buf),thumb:unb64(p.thumb)});got.add(p.id)}}}
  if(!head)return 'That file is not a 6090 job log backup. Nothing was changed.';
@@ -349,12 +396,12 @@ $('#fre').addEventListener('change',async e=>{const f=e.target.files[0];e.target
  $('#toast').classList.remove('on');await list();app.insertAdjacentHTML('afterbegin',`<div class="note" role="status"><p><b>${esc(m)}</b></p></div>`);scrollTo(0,0)});
 
 // ---- routes ----
-const view=()=>{const h=location.hash.slice(1);return h.startsWith('job-')?'job':/^new(&|$)/.test(h)?'new':h==='edit'?'edit':'list'};
-const go=h=>{if((location.hash||'#')===h)route();else if(view()==='new'||view()==='edit')location.replace(h);else location.hash=h};
+const view=()=>{const h=location.hash.slice(1);return h.startsWith('job-')?'job':/^new(&|$)/.test(h)?'new':h==='edit'?'edit':h==='biz'?'biz':'list'};
+const go=h=>{if((location.hash||'#')===h)route();else if(view()==='new'||view()==='edit'||view()==='biz')location.replace(h);else location.hash=h};
 const broken=e=>{console.error(e);app.innerHTML='<div class="note"><p><b>The job log could not open its storage.</b></p><p>Private browsing blocks it. Close the app fully and open it again from the Home Screen.</p></div>'};
 async function route(){
- flush();pclose();ready=null;const h=location.hash.slice(1),v=view();
- try{if(v==='job'){await show(decodeURIComponent(h.slice(4)));scrollTo(0,0)}else if(v==='new')await startNew(new URLSearchParams(h.slice(4)));else if(v==='edit')await edit();else{await list()}}catch(e){broken(e)}
+ flush();pclose();ready=null;pdf=null;const h=location.hash.slice(1),v=view();if(v!=='biz')back=v==='job'?location.hash:'#';
+ try{if(v==='job'){await show(decodeURIComponent(h.slice(4)));scrollTo(0,0)}else if(v==='new')await startNew(new URLSearchParams(h.slice(4)));else if(v==='edit')await edit();else if(v==='biz')await biz();else{await list()}}catch(e){broken(e)}
 }
 addEventListener('hashchange',route);route();
 }

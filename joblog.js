@@ -33,7 +33,7 @@ const STOP=new Set('a an and are at be but by for from has in is it no not of on
 const words=s=>[...new Set(String(s||'').toLowerCase().split(/[^a-z0-9\-.]+/).map(w=>w.replace(/^[-.]+|[-.]+$/g,'')).filter(w=>w.length>1&&!STOP.has(w)).map(w=>w.length>4?w.replace(/s$/,''):w))];
 const url=id=>BASE+'joblog.html#job-'+encodeURIComponent(id);
 function hay(j){
- const t=[(j.codes||[]).join(' '),j.fault,j.cause,j.fix,j.checks,j.system,j.machine,j.wo,...(j.parts||[]).flatMap(p=>[p.part,p.ref,p.desc,p.sap,p.cat,p.hds])].join(' ').toLowerCase();
+ const t=[(j.codes||[]).join(' '),j.fault,j.cause,j.fix,j.checks,j.system,j.customer,j.machine,j.wo,...(j.parts||[]).flatMap(p=>[p.part,p.ref,p.desc,p.sap,p.cat,p.hds])].join(' ').toLowerCase();
  return t+' '+flat(t);
 }
 function rank(jobs,{codes=[],text=''}={}){
