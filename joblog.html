@@ -57,6 +57,11 @@ label small,.lb small{font-weight:400;color:var(--mut);font-size:14px}
 .ph button.im{padding:0;width:100%;aspect-ratio:1;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .rm{position:absolute;right:4px;top:4px;min-height:44px;min-width:44px;padding:0;background:rgba(22,20,15,.8);color:#fff;border:0;font-size:20px}
+.phe{display:grid;gap:10px;margin:8px 0}
+.phe>div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start}
+.phe textarea{min-height:100px}
+.ph p{margin:4px 0 0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#pvc{color:#fff;text-align:center;margin:0;padding:10px 16px max(12px,env(safe-area-inset-bottom));white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
 .pl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
 .pl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
 .logo{background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px;margin:8px 0;display:flex;justify-content:center}
@@ -86,7 +91,7 @@ label small,.lb small{font-weight:400;color:var(--mut);font-size:14px}
 <input id="q" type="search" autocomplete="off" placeholder="e.g. 1180, slow swing" aria-label="Search past jobs"></div>
 </div></header>
 <main><div class="wrap" id="app"><p class="meta">Opening your log…</p></div></main>
-<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Photo"><div class="bar"><button type="button" id="pvx">‹ Back</button><span id="pvn"></span><button type="button" id="pvp" aria-label="Previous photo">‹</button><button type="button" id="pvq" aria-label="Next photo">›</button><button type="button" id="pvz">Zoom</button></div><div id="pvs"><img id="pvi" alt=""></div></div>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Photo"><div class="bar"><button type="button" id="pvx">‹ Back</button><span id="pvn"></span><button type="button" id="pvp" aria-label="Previous photo">‹</button><button type="button" id="pvq" aria-label="Next photo">›</button><button type="button" id="pvz">Zoom</button></div><div id="pvs"><img id="pvi" alt=""></div><p id="pvc" hidden></p></div>
 <input type="file" id="fph" accept="image/*" multiple hidden>
 <input type="file" id="fre" hidden>
 <input type="file" id="flg" accept="image/*" hidden>
@@ -170,7 +175,7 @@ async function show(id){
  <p class="meta">${esc([day(j.date),j.customer,j.machine,j.hours&&j.hours+' h',j.system,j.wo&&'Job card '+j.wo].filter(Boolean).join(' · '))} · <span class="st ${esc(j.status)}">${esc(STATUS[j.status]||'')}</span></p>
  ${(j.codes||[]).map(c=>`<p style="margin:4px 0"><span class="tag">${esc(c)}</span>${esc(cn[c]||'')}</p>`).join('')}
  ${f('What failed',j.cause)}${f('What fixed it',j.fix)}${f('Tests and readings',j.checks)}
- ${ph.length?`<div class="ph">${ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button></div>`).join('')}</div>`:''}
+ ${ph.length?`<div class="ph">${ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button>${j.notes?.[p.id]?`<p class="clip">${esc(j.notes[p.id])}</p>`:''}</div>`).join('')}</div>`:''}
  ${j.parts?.length?`<h3 style="margin-top:18px">Parts used</h3><ul class="pl">${j.parts.map(p=>`<li>${partInfo(p)}<span class="pn">× ${esc(p.qty)}</span></li>`).join('')}</ul><div class="row"><button type="button" data-a="cparts">Copy parts</button><button type="button" data-a="again">Add to Parts job list</button></div>`:''}
  ${j.fromList&&n?`<div class="note"><p>The job list in Parts still has ${n} part${n===1?'':'s'} in it.</p><div class="row"><button type="button" data-a="clearlist">Clear the job list</button><button type="button" data-a="keeplist">Keep it</button></div></div>`:''}
  <div class="row" style="margin-top:20px"><button type="button" class="main" data-a="copy">Copy for job card</button><a class="btn" href="#biz">Logo and details</a><button type="button" class="danger" data-a="del">Delete</button></div>`;
@@ -198,7 +203,7 @@ async function savePdf(btn){
  const v=V,bz=await kv('biz');
  if(!bz){go('#biz');toast('Add your logo and details once, then save the PDF',4500);return}
  if(!pdf){btn.disabled=true;btn.textContent='Making the PDF…';
-  try{const f=await JobPDF.make({job:v.j,photos:v.ph,biz:bz,codeNames:v.cn});if(V!==v)return;pdf=f}
+  try{const f=await JobPDF.make({job:v.j,photos:v.ph,biz:bz,notes:v.j.notes||{},codeNames:v.cn});if(V!==v)return;pdf=f}
   catch(e){console.error(e);toast('The PDF could not be made. Try again.',5000);return}
   finally{btn.disabled=false;btn.textContent='Save as PDF'}
   if(pdf.missed)toast(`${pdf.missed} photo${pdf.missed===1?'':'s'} could not be added`,4000)}
@@ -252,7 +257,7 @@ async function edit(){
  <label for="f-cause">What failed?</label><textarea ${v('cause')}>${esc(E.cause)}</textarea>
  <label for="f-fix">What fixed it?</label><textarea ${v('fix')}>${esc(E.fix)}</textarea>
  <span class="lb" id="sl">Is it fixed?</span><div class="seg" role="group" aria-labelledby="sl">${Object.entries(STATUS).map(([k,n])=>`<button type="button" data-st="${k}" aria-pressed="${E.status===k}">${n}</button>`).join('')}</div>
- <span class="lb">Photos</span><div class="ph" id="phs"></div><button type="button" id="addph">+ Add photos</button>
+ <span class="lb">Photos <small>each one gets its own page in the PDF</small></span><div id="phs"></div><button type="button" id="addph">+ Add photos</button>
  <span class="lb">Parts used</span><ul class="pl" id="pl"></ul><div id="fl"></div>
  <input id="pq" type="search" autocomplete="off" placeholder="Find a part by number or name" aria-label="Find a part to add"><ul class="pl" id="pr"></ul>
  <label for="f-checks">Tests and readings <small>pressures, voltages, settings</small></label><textarea ${v('checks')}>${esc(E.checks)}</textarea>
@@ -270,7 +275,7 @@ function drawParts(){
 }
 async function drawPhotos(){
  const id=E.id,ph=(await Promise.all(E.photos.map(p=>L.get('photos',p)))).filter(Boolean);if(!E||E.id!==id||!$('#phs'))return;
- V={ph};$('#phs').innerHTML=ph.map((p,i)=>`<div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button><button type="button" class="rm" data-rm="${esc(p.id)}" aria-label="Remove photo ${i+1}">✕</button></div>`).join('');
+ V={ph};$('#phs').innerHTML=`<div class="phe">${ph.map((p,i)=>`<div><div class="ph" style="display:block;margin:0"><div><button type="button" class="im" data-a="photo" data-i="${i}" aria-label="Open photo ${i+1}"><img src="${src(p.thumb)}" alt=""></button><button type="button" class="rm" data-rm="${esc(p.id)}" aria-label="Remove photo ${i+1}">✕</button></div></div><textarea data-note="${esc(p.id)}" placeholder="Comment for photo ${i+1} (optional)" aria-label="Comment for photo ${i+1}">${esc(E.notes?.[p.id])}</textarea></div>`).join('')}</div>`;
 }
 let lt;
 async function lookback(){
@@ -299,6 +304,7 @@ async function partSearch(){
 }
 app.addEventListener('input',e=>{const t=e.target;
  if(t.id==='pq'){clearTimeout(pt);pt=setTimeout(partSearch,150);return}
+ if(t.dataset.note&&E){(E.notes||={})[t.dataset.note]=t.value;draft();return}
  const k=t.dataset.f;if(!k||!E)return;E[k]=k==='codes'?parseCodes(t.value):t.value;draft();
  if(k==='codes'||k==='fault'){clearTimeout(lt);lt=setTimeout(()=>lookback().catch(()=>{}),350)}});
 app.addEventListener('change',e=>{if(e.target.id==='flt'){filt=e.target.value;list().catch(broken)}});
@@ -307,6 +313,7 @@ async function save(){
  if(empty({...E,isNew:true})){toast('Write what the fault was first');$('#f-fault').focus();return}
  const {isNew,...j}=E;const s=await L.get('jobs',j.id);
  ['fault','cause','fix','checks','customer','machine','hours','wo'].forEach(k=>j[k]=String(j[k]||'').trim());
+ j.notes=Object.fromEntries(j.photos.map(x=>[x,String(j.notes?.[x]||'').trim()]).filter(x=>x[1]));
  j.date=j.date||today();j.created=s?.created||Date.now();j.upd=Date.now();
  const gone=(s?.photos||[]).filter(x=>!j.photos.includes(x));
  await L.tx(['jobs','photos','kv'],'readwrite',t=>{t.objectStore('jobs').put(j);gone.forEach(x=>t.objectStore('photos').delete(x));const k=t.objectStore('kv');k.delete('draft');k.put({k:'machine',v:j.machine});k.put({k:'customer',v:j.customer})});
@@ -322,7 +329,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
  else if(b.id==='addph')$('#fph').click();
  else if(b.id==='fromlist'){addList(E);E.fromList=true;drawParts();await draftNow()}
  else if(d.st){E.status=d.st;app.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));await draftNow()}
- else if(d.rm){E.photos=E.photos.filter(x=>x!==d.rm);await draftNow();drawPhotos()}
+ else if(d.rm){E.photos=E.photos.filter(x=>x!==d.rm);if(E.notes)delete E.notes[d.rm];await draftNow();drawPhotos()}
  else if(d.pp){E.parts[d.pp].qty++;drawParts();await draftNow()}
  else if(d.pm){if(--E.parts[d.pm].qty<1)E.parts.splice(d.pm,1);drawParts();await draftNow()}
  else if(d.padd){addPart(E,d.padd==='x'?{desc:$('#pq').value.trim()}:toPart(PR[d.padd]));$('#pq').value='';$('#pr').innerHTML='';drawParts();await draftNow();toast('Part added')}
@@ -344,7 +351,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
 
 // ---- photo viewer ----
 let pi=0,pu=null;
-function photo(i){const P=V.ph;pi=(i+P.length)%P.length;if(pu)URL.revokeObjectURL(pu);pu=URL.createObjectURL(new Blob([P[pi].buf],{type:'image/jpeg'}));$('#pvi').src=pu;$('#pvn').textContent=`${pi+1} of ${P.length}`;$('#pvp').hidden=$('#pvq').hidden=P.length<2;$('#pv').classList.remove('z');$('#pv').hidden=false;document.body.style.overflow='hidden'}
+function photo(i){const P=V.ph;pi=(i+P.length)%P.length;if(pu)URL.revokeObjectURL(pu);pu=URL.createObjectURL(new Blob([P[pi].buf],{type:'image/jpeg'}));$('#pvi').src=pu;$('#pvn').textContent=`${pi+1} of ${P.length}`;const nt=(V.j||E)?.notes?.[P[pi].id]||'';$('#pvc').textContent=nt;$('#pvc').hidden=!nt;$('#pvp').hidden=$('#pvq').hidden=P.length<2;$('#pv').classList.remove('z');$('#pv').hidden=false;document.body.style.overflow='hidden'}
 const pclose=()=>{$('#pv').hidden=true;document.body.style.overflow=''};
 $('#pvx').onclick=pclose;$('#pvp').onclick=()=>photo(pi-1);$('#pvq').onclick=()=>photo(pi+1);$('#pvz').onclick=()=>$('#pv').classList.toggle('z');
 addEventListener('keydown',e=>{if(e.key==='Escape')pclose()});
@@ -377,7 +384,7 @@ async function*lines(f){
 }
 const S=v=>typeof v==='string'?v:typeof v==='number'?String(v):'';
 const A=v=>Array.isArray(v)?v:[];
-const clean=j=>({id:S(j.id),date:S(j.date),customer:S(j.customer),machine:S(j.machine),hours:S(j.hours),wo:S(j.wo),codes:A(j.codes).map(S).filter(Boolean),system:S(j.system),fault:S(j.fault),cause:S(j.cause),fix:S(j.fix),checks:S(j.checks),status:STATUS[j.status]?j.status:'fixed',parts:A(j.parts).map(p=>({part:S(p.part),ref:S(p.ref),desc:S(p.desc),qty:Math.max(1,+p.qty||1),src:S(p.src),sap:S(p.sap),cat:S(p.cat),hds:S(p.hds),where:S(p.where)})),photos:A(j.photos).map(S).filter(Boolean),created:+j.created||Date.now(),upd:+j.upd||0});
+const clean=j=>({id:S(j.id),date:S(j.date),customer:S(j.customer),machine:S(j.machine),hours:S(j.hours),wo:S(j.wo),codes:A(j.codes).map(S).filter(Boolean),system:S(j.system),fault:S(j.fault),cause:S(j.cause),fix:S(j.fix),checks:S(j.checks),status:STATUS[j.status]?j.status:'fixed',parts:A(j.parts).map(p=>({part:S(p.part),ref:S(p.ref),desc:S(p.desc),qty:Math.max(1,+p.qty||1),src:S(p.src),sap:S(p.sap),cat:S(p.cat),hds:S(p.hds),where:S(p.where)})),photos:A(j.photos).map(S).filter(Boolean),notes:Object.fromEntries(Object.entries(j.notes||{}).map(([k,v])=>[k,S(v)]).filter(x=>x[1])),created:+j.created||Date.now(),upd:+j.upd||0});
 async function restore(f){
  const have=new Map((await L.all('jobs')).map(j=>[j.id,j])),got=new Set(await L.keys('photos'));
  let head=null,add=0,up=0,same=0,nj=0,np=0,cut=false,want=null;
