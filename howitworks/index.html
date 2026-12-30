@@ -77,18 +77,39 @@ body.play #home{display:none}
 .dots button.on::after{background:var(--ink)}
 .dots button[aria-current]::after{background:var(--y);box-shadow:0 0 0 1.5px var(--ink)}
 @media (min-width:860px),(orientation:landscape) and (max-height:520px){.body{flex-direction:row}.panel{height:auto;width:min(42%,420px);border-top:0;border-left:1px solid var(--line)}}
+.seg{display:flex;gap:6px;margin:0 0 4px}
+.seg a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+.seg a[aria-current]{background:var(--ink);color:var(--y)}
+#rq{width:100%;min-height:50px;font:500 17px Barlow,sans-serif;padding:0 14px;border:2px solid var(--ink);border-radius:12px;margin-top:10px;background:#fff;color:var(--ink)}
+.rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.rl article{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 14px 12px}
+.rl h3{font:800 23px/1.1 "Barlow Condensed",sans-serif;margin:0 0 3px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rl h3 span{font:600 14px Barlow,sans-serif;color:var(--mut);text-align:right}
+.rl p{margin:0 0 5px;line-height:1.35}
+.rl p.by{color:var(--mut);font-size:15px;margin-bottom:9px}
+.rl .lk{margin:0}
+.rel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rel a{min-height:44px;display:flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:10px;padding:0 11px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+.rel i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.rel .on i{background:var(--y)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="home">
 <header class="top"><div class="wrap"><style>.appnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.appnav a{font:600 15px Barlow,sans-serif;color:#16140f;text-decoration:none;padding:6px 12px;border-radius:999px;border:2px solid #16140f}.appnav a[aria-current]{background:#16140f;color:#f4b400}.top{padding-top:max(20px,env(safe-area-inset-top))}.crumb a{flex:none}</style><nav class="appnav"><a href="../search.html">Search</a><a href="../faults.html">Faults</a><a href="../index.html">Parts</a><a href="../wiring.html">Wiring</a><a href="../hydraulics/hub/index.html">Hydraulics</a><a href="../howitworks/index.html" aria-current="page">How it works</a><a href="../joblog.html">Job log</a></nav>
 <h1>How it works</h1>
-<p>Pick a circuit, then step through it and watch the oil path light up.</p></div></header>
+<p id="intro"></p></div></header>
 <main><div class="wrap">
+<nav class="seg" aria-label="What to look at"><a href="#" data-h="">Hydraulic</a><a href="#electrical" data-h="electrical">Electrical</a><a href="#relays" data-h="relays">Relays</a></nav>
 <div id="list"></div>
-<div class="about"><h2 class="g" style="color:var(--ink)">What the colours mean</h2>
+<div id="rels" hidden><input id="rq" type="search" placeholder="Relay tag, job or part number" aria-label="Search relays" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="rl"></div></div>
+<div class="about"><div id="ah"><h2 class="g" style="color:var(--ink)">What the colours mean</h2>
 <ul class="key"><li><i style="background:var(--p)"></i>Pressure</li><li><i style="background:var(--r)"></i>Return</li><li><i style="background:var(--i)"></i>Pilot and control</li><li><i style="background:var(--s)"></i>Suction</li><li><i style="background:var(--b)"></i>Brake release</li></ul>
-<p>The paths follow the lines on the Cat 6090 FS hydraulic schematic M0158759, volumes 1 to 3. Pressures come from the tune-up manual and training decks. Where the drawing does not show something, or two documents disagree, the step says so in a yellow box. The colours here show what the oil is doing, so they do not match the line colours on the schematic.</p>
+<p>The paths follow the lines on the Cat 6090 FS hydraulic schematic M0158759, volumes 1 to 3. Pressures come from the tune-up manual and training decks. Where the drawing does not show something, or two documents disagree, the step says so in a yellow box. The colours here show what the oil is doing, so they do not match the line colours on the schematic.</p></div>
+<div id="ae" hidden><h2 class="g" style="color:var(--ink)">What the colours mean</h2>
+<ul class="key"><li><i style="background:var(--p)"></i>24 V supply</li><li><i style="background:var(--i)"></i>Control signal</li><li><i style="background:var(--r)"></i>0 V</li><li><i style="background:var(--s)"></i>CAN data</li><li><i style="background:var(--b)"></i>After-run or held supply</li></ul></div>
+<p id="aw" hidden>Everything here is traced off the Cat 6090 FS wiring schematic 3739048, and each step names its sheet. Sheet numbers like 24.2 mean sheet 24, column 2. Where the drawing disagrees with itself or with a cheat sheet, the step says so in a yellow box.</p>
 <p>This explains how the machine works. It is not a repair or isolation procedure.</p></div>
 </div></main></div>
 <div id="player">
@@ -104,22 +125,43 @@ body.play #home{display:none}
 <script>
 (async function(){
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const COL={p:'#d3261b',r:'#1668c4',i:'#c25a00',s:'#0a7d4b',b:'#7c2bb0'},NAME={p:'Pressure',r:'Return',i:'Pilot',s:'Suction',b:'Brake release'};
+const COL={p:'#d3261b',r:'#1668c4',i:'#c25a00',s:'#0a7d4b',b:'#7c2bb0'},NH={p:'Pressure',r:'Return',i:'Pilot',s:'Suction',b:'Brake release'},NE={p:'24 V supply',i:'Control signal',r:'0 V',s:'CAN data',b:'After-run or held supply'};
 const VOL=['Main hydraulic','Undercarriage and pilot','Main control valves'];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-const C=(await (await fetch('circuits.json')).json()).circuits;
-let html='',grp='';
-for(const c of C){if(c.group!==grp){html+=(grp?'</div>':'')+`<h2 class="g">${esc(grp=c.group)}</h2><div class="list">`}
-  html+=`<a href="#${c.id}/1"><span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span><i>${c.steps.length} steps</i></a>`}
-$('#list').innerHTML=html+'</div>';
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+const [CH,EL]=await Promise.all([get('circuits.json').then(d=>d.circuits),get('electrical.json').catch(()=>({circuits:[],relays:[]}))]);
+EL.circuits.forEach(c=>c.el=1);const C=[...CH,...EL.circuits];
+const cards=L=>{let h='',g='';for(const c of L){if(c.group!==g){h+=(g?'</div>':'')+`<h2 class="g">${esc(g=c.group)}</h2><div class="list">`}
+  h+=`<a href="#${c.id}/1"><span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span><i>${c.steps.length} steps</i></a>`}return h+'</div>'};
+// ---- home: hydraulic circuits, electrical circuits or the relay list
+let side='';
+const INTRO={'':'Pick a circuit, then step through it and watch the oil path light up.',electrical:'Pick a circuit, then step through it and watch the power light up on the wiring sheets.',relays:'What each relay does, what pulls it in and which sheet it is on.'};
+const wl=(sh,tag)=>{const [n,c]=sh.split('.');return `../wiring.html#s6090-${n}-${encodeURIComponent(tag)}@${c}`};
+function relays(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean).map(x=>x.replace(/^-/,''));let h='',n=0;
+  for(const [g,L] of EL.relays){const M=L.filter(r=>w.every(x=>[r[0],r[1],r[2],r[6],r[7],g].join(' ').toLowerCase().includes(x)));if(!M.length)continue;n+=M.length;
+    // an exact tag comes first
+    M.sort((a,b)=>(b[0].toLowerCase()===w[0])-(a[0].toLowerCase()===w[0]));
+    h+=`<h2 class="g">${esc(g)}</h2><div class="rl">`+M.map(([t,job,by,coil,con,st,pn,loc])=>`<article><h3>${esc(t)}<span>${esc([pn[0]?'Part '+pn[0]:'',loc].filter(Boolean).join(' · '))}</span></h3><p>${esc(job)}</p><p class="by">Pulled in by: ${esc(by)}</p><div class="lk">${st?`<a href="#${esc(st)}">See it work</a>`:''}<a href="${wl(coil,t)}">Coil ${esc(coil)}</a>${con.map(c=>`<a href="${wl(c,t)}">Contact ${esc(c)}</a>`).join('')}</div></article>`).join('')+'</div>'}
+  $('#rl').innerHTML=n?h:'<p>No relay matches. Try the tag on its own, like 1K8.</p>'}
+function home(h,q){const was=side;side=h;$('#intro').textContent=INTRO[h];
+  document.querySelectorAll('.seg a').forEach(a=>a.dataset.h===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#list').hidden=h==='relays';$('#rels').hidden=h!=='relays';$('#ah').hidden=h!=='';$('#ae').hidden=h!=='electrical';$('#aw').hidden=h==='';
+  if(h!=='relays'){if(was!==h||!$('#list').innerHTML)$('#list').innerHTML=cards(h?EL.circuits:CH)}else{if(q!=null)$('#rq').value=q;relays($('#rq').value)}
+  return was!==h}
+$('#rq').oninput=e=>{relays(e.target.value);from='relays'+(e.target.value?'/'+encodeURIComponent(e.target.value):'');history.replaceState(null,'','#'+from)};
 
 // ---- schematic, loaded the first time a circuit opens
 const vp=$('#vp'),cb=$('#cb'),co=$('#co'),bx=cb.getContext('2d'),ox=co.getContext('2d');
 const DASH={solid:[],pilot:[7,3],drain:[3,2]};
 let SH=null,loading=null;
-function load(){return loading||(loading=fetch('../hydraulics/schematic/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SH=d.sheets;SH.forEach(s=>s.keys=s.keys||d.keys);$('#load').hidden=true;$('#load').style.display='none'})
-  .catch(()=>{loading=null;$('#load').textContent='The schematic could not be loaded. Open the app once with signal, then try again.'}))}
-function prep(sh){if(sh.P)return;
+function load(){return loading||(loading=fetch('../hydraulics/schematic/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{SH=d.sheets;SH.forEach(s=>s.keys=s.keys||d.keys)})
+  .catch(()=>{loading=null;if(cir&&!cir.el)msg('The schematic could not be loaded. Open the app once with signal, then try again.')}))}
+// wiring sheets are pictures, fetched one at a time
+const IM=new Map();
+function sheet(n){let q=IM.get(n);if(!q){q={w:EL.w,h:EL.h,img:new Image(),ok:false};q.p=new Promise(res=>{q.img.onload=()=>{q.ok=true;res(true)};q.img.onerror=()=>{IM.delete(n);res(false)}});q.img.src=`../wiring/s6090/${n}.png`;IM.set(n,q);
+  if(IM.size>8)IM.delete(IM.keys().next().value)}return q}
+function msg(t){$('#load').textContent=t;$('#load').hidden=!t;$('#load').style.display=t?'':'none'}
+function prep(sh){if(sh.P||sh.img)return;
   sh.P=sh.base.map(b=>({f:b[0]==='f',c:b[1],w:b[2],d:b[3]?b[3].split(/[ ,]+/).map(Number):[],p:new Path2D(b[4])}));
   // one path per line colour and pattern
   const m=new Map();for(const n of sh.nets){let p=m.get(n.k);if(!p)m.set(n.k,p=new Path2D());for(let i=0,a=n.p;i<a.length;i+=4){p.moveTo(a[i],a[i+1]);p.lineTo(a[i+2],a[i+3])}}
@@ -129,7 +171,12 @@ function prep(sh){if(sh.P)return;
 let cir=null,si=0,step=null,S=null,legs=[],labs=[],GT=[],total=0,t=0,playing=true,follow=false,view={s:1,x:0,y:0},bv=null,W=0,H=0,odpr=1,last=0,raf=0,settle=0,box=null,flow=0,tween=null;
 const M=.4; // how far the drawing is painted past each edge, so a drag never shows a gap at once
 
-function setStep(k){step=cir.steps[si=k];S=SH&&SH[step.v-1];
+function setStep(k){step=cir.steps[si=k];const NAME=cir.el?NE:NH;
+  if(cir.el){const q=sheet(step.v),me=step;S=q.ok?q:null;msg(S?'':'Loading the sheet…');
+    if(!S){bx.setTransform(1,0,0,1,0,0);bx.clearRect(0,0,cb.width,cb.height);ox.setTransform(1,0,0,1,0,0);ox.clearRect(0,0,co.width,co.height);
+      q.p.then(ok=>{if(step!==me||!cir)return;if(ok)setStep(si);else msg('This sheet could not be loaded. Open the app once with signal, then try again.')})}
+    else if(cir.steps[k+1])sheet(cir.steps[k+1].v)}
+  else{S=SH&&SH[step.v-1];msg(S?'':'Loading the schematic…')}
   legs=[];GT=[];let t0=.25;
   step.g.forEach((g,gi)=>{let mx=0;const q=g.map(l=>{const s=[];let L=0;for(const [ty,P] of l.r)for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d){s.push([ty==='x',P[i-1],P[i],L,d]);L+=d}}mx=Math.max(mx,L);return {c:l.c,s,L,g:gi}});
     const d=Math.max(.9,Math.min(4,.7+mx/750));GT.push([t0,d]);t0+=d;legs.push(...q)});
@@ -140,15 +187,16 @@ function setStep(k){step=cir.steps[si=k];S=SH&&SH[step.v-1];
   let b=[1e9,1e9,-1e9,-1e9];const add=p=>{b=[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])]};
   for(const l of legs)for(const q of l.s){add(q[1]);add(q[2])}for(const l of labs)add([l.x,l.y]);box=b;
   t=still.matches?total:0;playing=!still.matches;tween=null;
-  $('#ct').textContent=cir.name;$('#cn').textContent=`${k+1} of ${cir.steps.length}`;
+  $('#ct').textContent=cir.name;$('#fol').textContent=cir.el?'Follow power':'Follow oil';$('#cn').textContent=`${k+1} of ${cir.steps.length}`;
   $('#dots').innerHTML=cir.steps.map((s,i)=>`<button type="button" data-i="${i}" class="${i<=k?'on':''}" ${i===k?'aria-current="step"':''} aria-label="Step ${i+1}: ${esc(s.t)}"></button>`).join('');
   $('#txt').innerHTML=`<h2>${esc(step.t)}</h2><p>${esc(step.x)}</p>`+(step.n.length?`<ul class="nums">${step.n.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'')
+   +(step.rel&&step.rel.length?`<div class="rel">${step.rel.map(([a,b])=>`<a class="${b==='off'?'':'on'}" href="#relays/${esc(a)}"><i></i>${esc(a)} ${esc(b)}</a>`).join('')}</div>`:'')
    +(step.chk?`<div class="chk"><b>Check this one</b>${esc(step.chk)}</div>`:'')
-   +(step.note?`<p class="src" style="margin-bottom:10px">${esc(step.note)}</p>`:'')+`<div class="lk"><a href="../hydraulics/schematic/index.html#v${step.v}">Open volume ${step.v}</a>${step.links.map(l=>`<a href="../${esc(l[1])}">${esc(l[0])}</a>`).join('')}</div><p class="src">Source: ${esc(step.src)}</p>`;
+   +(step.note?`<p class="src" style="margin-bottom:10px">${esc(step.note)}</p>`:'')+`<div class="lk">${cir.el?`<a href="../wiring.html#s6090-${step.v}">Open sheet ${step.v}</a>`:`<a href="../hydraulics/schematic/index.html#v${step.v}">Open volume ${step.v}</a>`}${step.links.map(l=>`<a href="../${esc(l[1])}">${esc(l[0])}</a>`).join('')}</div><p class="src">Source: ${esc(step.src)}</p>`;
   $('#txt').scrollTop=0;
   $('#prev').disabled=k===0;$('#next').textContent=k===cir.steps.length-1?'Finish':'Next';
-  $('#leg').innerHTML=`<span>Vol ${step.v}, ${VOL[step.v-1].toLowerCase()}</span>`+[...new Set(legs.map(l=>l.c))].map(c=>`<span><i style="background:${COL[c]}"></i>${NAME[c]}</span>`).join('');
-  co.setAttribute('aria-label',`Schematic volume ${step.v} with the oil path lit: ${step.t}`);
+  $('#leg').innerHTML=`<span>${cir.el?'Sheet '+step.v:'Vol '+step.v+', '+VOL[step.v-1].toLowerCase()}</span>`+[...new Set(legs.map(l=>l.c))].map(c=>`<span><i style="background:${COL[c]}"></i>${NAME[c]}</span>`).join('');
+  co.setAttribute('aria-label',(cir.el?`Wiring sheet ${step.v} with the power path lit: `:`Schematic volume ${step.v} with the oil path lit: `)+step.t);
   if(S){prep(S);size();fit()}
   btn();kick()}
 function btn(){$('#rep').textContent=playing&&t<total?'Pause':t>=total?'Replay':'Play'}
@@ -165,6 +213,7 @@ function paintBase(){if(!S||!W)return;
   cb.width=w*d;cb.height=h*d;cb.style.width=w+'px';cb.style.height=h+'px';
   const X=v.x+W*M,Y=v.y+H*M;bx.setTransform(1,0,0,1,0,0);bx.fillStyle='#f2f0ea';bx.fillRect(0,0,cb.width,cb.height);
   bx.setTransform(d*s,0,0,d*s,d*X,d*Y);bx.fillStyle='#fff';bx.fillRect(0,0,S.w,S.h);bx.lineJoin='round';
+  if(S.img){bx.imageSmoothingQuality='high';bx.drawImage(S.img,0,0,S.w,S.h);bx.fillStyle='rgba(255,255,255,.45)';bx.fillRect(0,0,S.w,S.h);bv={...v};return}
   const mw=.45/s;
   for(const p of S.P){if(p.f){bx.fillStyle=p.c;bx.fill(p.p)}else{bx.strokeStyle=p.c;bx.lineWidth=Math.max(p.w,mw);bx.setLineDash(p.d);bx.stroke(p.p)}}
   for(const n of S.N){bx.strokeStyle=n.c;bx.lineWidth=Math.max(1.6,mw);bx.setLineDash(n.d);bx.stroke(n.p)}
@@ -199,7 +248,7 @@ function tick(now){raf=0;if(!S||!cir)return;
   if(playing&&t<total){t=Math.min(total,t+dt*(follow?.6:1));if(t>=total)btn()}
   if(playing)flow+=dt;
   if(follow&&playing){const f=fitView();let v;
-    if(t<total){const s=Math.min(1.1,Math.max(.5,f.s*2.2)),p=headPos();v={s,x:W/2-p[0]*s,y:H/2-p[1]*s}}else v=f;
+    if(t<total){const s=cir.el?Math.min(1.7,Math.max(.9,f.s*2)):Math.min(1.1,Math.max(.5,f.s*2.2)),p=headPos();v={s,x:W/2-p[0]*s,y:H/2-p[1]*s}}else v=f;
     const k=1-Math.exp(-dt*(t<total?5:3));const moved=Math.abs(v.x-view.x)+Math.abs(v.y-view.y)>1;
     if(moved){const cx=(W/2-view.x)/view.s,cy=(H/2-view.y)/view.s,tx=(W/2-v.x)/v.s,ty=(H/2-v.y)/v.s,s=view.s*Math.pow(v.s/view.s,k),x=cx+(tx-cx)*k,y=cy+(ty-cy)*k;view={s,x:W/2-x*s,y:H/2-y*s};place();if(bv&&(view.s/bv.s>1.35||view.s/bv.s<.7))paintBase()}
     else if(bv&&Math.abs(bv.s/view.s-1)>.001){paintBase();place()}}
@@ -237,21 +286,26 @@ co.addEventListener('pointerup',up);co.addEventListener('pointercancel',up);
 co.addEventListener('wheel',e=>{e.preventDefault();if(!S)return;hand();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)),e.offsetX,e.offsetY)},{passive:false});
 
 // ---- buttons
-const go=k=>{if(k>=cir.steps.length){location.hash='';return}if(k<0)return;history.replaceState(null,'',`#${cir.id}/${k+1}`);setStep(k)};
+// back to the list the person came from
+const leave=()=>{location.hash=from};let from='';
+const go=k=>{if(k>=cir.steps.length){leave();return}if(k<0)return;history.replaceState(null,'',`#${cir.id}/${k+1}`);cur=`${cir.id}/${k+1}`;setStep(k)};
 $('#next').onclick=()=>go(si+1);$('#prev').onclick=()=>go(si-1);
 $('#dots').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 $('#rep').onclick=()=>{if(t>=total){t=0;playing=true}else playing=!playing;last=performance.now();btn();if(!playing)draw();kick()};
 $('#fit').onclick=()=>{hand();if(S)fit()};
 $('#fol').onclick=()=>{follow=!follow;$('#fol').setAttribute('aria-pressed',follow);if(follow){t=0;playing=true;last=performance.now();btn();kick()}else if(S)fit()};
-$('#back').onclick=e=>{e.preventDefault();location.hash=''};
-addEventListener('keydown',e=>{if(!cir)return;if(e.key==='ArrowRight')go(si+1);else if(e.key==='ArrowLeft')go(si-1);else if(e.key==='Escape')location.hash=''});
+$('#back').onclick=e=>{e.preventDefault();leave()};
+addEventListener('keydown',e=>{if(!cir)return;if(e.key==='ArrowRight')go(si+1);else if(e.key==='ArrowLeft')go(si-1);else if(e.key==='Escape')leave()});
 new ResizeObserver(()=>{if(cir&&S&&vp.clientWidth&&(vp.clientWidth!==W||vp.clientHeight!==H)){size();fit()}}).observe(vp);
-let homeY=0;
-function route(){const m=location.hash.slice(1).match(/^([\w-]+)(?:\/(\d+))?$/),c=m&&C.find(x=>x.id===m[1]);
-  if(!c){if(cir){cir=null;S=null;document.body.classList.remove('play');scrollTo(0,homeY)}document.title='6090 How it works';return}
-  if(!cir)homeY=scrollY;cir=c;document.body.classList.add('play');document.title=c.name+': how it works';
+let homeY=0,seen=false,cur='',keep=null;
+function route(){const h=location.hash.slice(1),m=h.match(/^([\w-]+)(?:\/(\d+))?$/),c=m&&C.find(x=>x.id===m[1]);
+  if(!c){const [k,q]=h.split('/'),to=k==='electrical'||k==='relays'?k:'';let v=null;if(to==='relays')try{v=decodeURIComponent(q||'')}catch(e){v=''}
+    const was=!!cir,same=was&&h===from&&seen;const ch=home(to,v);keep=was?[cur,from]:null;from=h;seen=true;
+    if(was){cir=null;S=null;step=null;document.body.classList.remove('play');scrollTo(0,same?homeY:0)}else if(ch)scrollTo(0,0);
+    document.title='6090 How it works';return}
+  if(!cir)homeY=scrollY;if(!seen)from=c.el?'electrical':'';else if(keep&&keep[0]===h)from=keep[1];keep=null;cur=h;cir=c;document.body.classList.add('play');document.title=c.name+': how it works';
   const k=Math.max(0,Math.min(c.steps.length-1,(+m[2]||1)-1));setStep(k);
-  if(!SH)load().then(()=>{if(SH&&cir)setStep(si)})}
+  if(!c.el&&!SH)load().then(()=>{if(SH&&cir&&!cir.el)setStep(si)})}
 addEventListener('hashchange',route);route();
 if(document.fonts)document.fonts.load('600 14px Barlow').then(()=>{if(cir&&S){place();kick()}});
 })();
