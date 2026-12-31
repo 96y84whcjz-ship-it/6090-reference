@@ -1,5 +1,5 @@
 /* 6090 job log: turns one saved job into an A4 PDF on the phone. Nothing is sent anywhere.
-   JobPDF.make({job,photos,biz,codeNames}) -> Promise<File>   photos: [{buf}] JPEG, biz: {logo:{buf,w,h},name,tech,abn,phone,email,address}
+   JobPDF.make({job,photos,notes,biz,codeNames}) -> Promise<File>   photos: [{id,buf}] JPEG, notes: {photo id: comment}, biz: {logo:{buf,w,h},name,tech,abn,phone,email,address}
    JobPDF.logo(file) -> Promise<{buf,w,h}>  trims the empty border and cleans an off-white background
    Needs jspdf.js (MIT) and the Barlow .ttf files (OFL), both loaded on first use and kept offline by the app. */
 (()=>{
@@ -38,7 +38,7 @@ async function logo(file){
 }
 const fileName=(job,biz)=>[biz.name,'job report',job.machine,job.date,job.wo].map(s=>String(s||'').normalize('NFKD').replace(/[^\w\- ]+/g,' ').trim().slice(0,40)).filter(Boolean).join(' ').replace(/\s+/g,' ')+'.pdf';
 
-async function make({job,photos=[],biz={},codeNames={}}){
+async function make({job,photos=[],notes={},biz={},codeNames={}}){
  const fonts=await load(),{day,STATUS}=window.JobLog;
  const P=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
  FONTS.forEach(([f,n,s],i)=>{P.addFileToVFS(f+'.ttf',fonts[i]);P.addFont(f+'.ttf',n,s)});
@@ -101,16 +101,16 @@ async function make({job,photos=[],biz={},codeNames={}}){
   y+=9;
  }
 
- // ---- photos, two across, shrunk so the file is small enough to email ----
- const pw=87,mh=100,pics=[];let missed=0;
- for(const p of photos){try{const [c]=canvas(await image(new Blob([p.buf],{type:'image/jpeg'})),1100);const k=Math.min(pw/c.width,mh/c.height);pics.push({b:new Uint8Array(await jpg(c,.78)),w:c.width*k,h:c.height*k});c.width=c.height=0}catch(e){missed++}}
- if(pics.length){
-  head('Photos',Math.max(...pics.slice(0,2).map(p=>p.h))+6);
-  for(let i=0;i<pics.length;i+=2){
-   const row=pics.slice(i,i+2),h=Math.max(...row.map(p=>p.h));if(i)room(h+6);
-   row.forEach((p,k)=>{const x=L+k*(W-pw);P.addImage(p.b,'JPEG',x,y-3,p.w,p.h);font('Barlow','normal',8.5,MUT);P.text('Photo '+(i+k+1),x,y+p.h+1)});
-   y+=h+8}
- }
+ // ---- photos: one to a page, as large as fits, with its comment underneath ----
+ const pics=[];let missed=0;
+ for(const p of photos){try{const im=await image(new Blob([p.buf],{type:'image/jpeg'}));pics.push({b:new Uint8Array(p.buf),w:im.naturalWidth,h:im.naturalHeight,t:S(notes[p.id])})}catch(e){missed++}}
+ pics.forEach((p,i)=>{
+  page();head(pics.length>1?`Photo ${i+1} of ${pics.length}`:'Photo');y-=3;
+  font('Barlow','normal',11.5);const t=p.t?wrap(p.t,W):[],th=t.length?t.length*5.5+5:0;
+  const k=Math.min(W/p.w,Math.max(130,BOT-y-th)/p.h),w=p.w*k,h=p.h*k; // a very long comment runs on to the next page
+  P.addImage(p.b,'JPEG',L+(W-w)/2,y,w,h);y+=h+8;
+  t.forEach(s=>{if(room(1))font('Barlow','normal',11.5);P.text(s,L,y);y+=5.5});
+ });
 
  // ---- footer ----
  const n=P.getNumberOfPages(),who=[S(biz.name),S(job.machine),day(job.date),job.wo&&'Job card '+S(job.wo)].filter(Boolean).join('  ·  ');
